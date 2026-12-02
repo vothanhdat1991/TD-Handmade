@@ -1,0 +1,329 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductArt from '../components/ProductArt.astro';
+import ProductCard from '../components/ProductCard.astro';
+import EngravePreview from '../components/EngravePreview.astro';
+import { products, categories, collections } from '../data/products';
+import { posts, formatDate } from '../data/posts';
+
+const featured = products.filter((p) => p.featured).slice(0, 8);
+const testimonials = [
+  { quote: 'Chiếc bảng tên khắc tên hai vợ chồng đẹp hơn cả mong đợi. Xưởng gửi bản xem trước, sửa đến khi mình ưng mới khắc. Đóng gói rất kỹ.', name: 'Chị Minh Thư', place: 'Quận 7, TP.HCM' },
+  { quote: 'Công ty mình đặt 120 lịch gỗ khắc logo làm quà Tết. Đúng hẹn, đồng đều, đối tác ai cũng khen. Năm sau chắc chắn quay lại.', name: 'Anh Hoàng Nam', place: 'Trưởng phòng Hành chính, Hà Nội' },
+  { quote: 'Đèn ngủ Ánh Trăng là món mình thích nhất trong phòng. Ánh sáng vàng rất dịu, mùi gỗ thơm nhẹ, nhìn là biết làm tay.', name: 'Bạn Khánh Linh', place: 'Đà Nẵng' },
+];
+const steps = [
+  { n: '01', t: 'Chọn gỗ', d: 'Gỗ óc chó, sồi, teak, thông được sấy đạt độ ẩm dưới 12%, chọn từng tấm theo vân.' },
+  { n: '02', t: 'Thiết kế', d: 'Phác thảo, dựng mẫu và gửi bạn duyệt trước khi xuống xưởng, kể cả đơn chỉ một chiếc.' },
+  { n: '03', t: 'Chế tác', d: 'Cắt, tiện, khắc laser và ghép mộng thủ công. Mỗi sản phẩm qua tay ít nhất ba người thợ.' },
+  { n: '04', t: 'Hoàn thiện', d: 'Chà nhám ba cấp, phủ dầu gốc thực vật, kiểm tra kỹ rồi đóng hộp kraft thân thiện môi trường.' },
+];
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Xưởng gỗ thủ công · TP. Hồ Chí Minh</p>
+        <h1 class="hero__title">Gỗ mộc, đôi tay người thợ, và những câu chuyện <em>ở lại</em> trong nhà bạn.</h1>
+        <p class="lead">TD Handmade chế tác đồ decor gỗ bằng tay: đồng hồ, tranh, đèn, kệ và quà khắc tên theo yêu cầu. Mỗi món là duy nhất, như chính vân gỗ của nó.</p>
+        <div class="hero__ctas">
+          <a class="btn btn--accent" href="/san-pham/">Mua sắm ngay <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="/dat-lam-rieng/">Đặt làm riêng</a>
+        </div>
+        <dl class="hero__stats">
+          <div><dt>Sản phẩm đã giao</dt><dd>12.000+</dd></div>
+          <div><dt>Đánh giá trung bình</dt><dd>4,9<span>/5</span></dd></div>
+          <div><dt>Doanh nghiệp tin chọn</dt><dd>180+</dd></div>
+        </dl>
+      </div>
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hero__main"><ProductArt art="clock" tone="walnut" /></div>
+        <div class="hero__side hero__side--a"><ProductArt art="lamp" tone="pine" ratio="square" /></div>
+        <div class="hero__side hero__side--b"><ProductArt art="plaque" tone="teak" ratio="square" /></div>
+        <div class="hero__stamp">
+          <svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs><text font-size="11.5" letter-spacing="3.2" fill="currentColor"><textPath href="#circ">LÀM BẰNG TAY · KHẮC TÊN MIỄN PHÍ · </textPath></text></svg>
+          <span>TD</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="trust" aria-label="Cam kết của TD Handmade">
+    <div class="container trust__grid">
+      <div><Icon name="hand" size={28} /><p><strong>Thủ công 100%</strong><span>Làm bởi thợ Việt</span></p></div>
+      <div><Icon name="pen" size={28} /><p><strong>Khắc tên miễn phí</strong><span>Duyệt mẫu trước khi làm</span></p></div>
+      <div><Icon name="truck" size={28} /><p><strong>Giao toàn quốc</strong><span>Thanh toán khi nhận hàng</span></p></div>
+      <div><Icon name="shield" size={28} /><p><strong>Đổi trả 7 ngày</strong><span>Bảo hành 12 tháng</span></p></div>
+    </div>
+  </section>
+
+  <!-- COLLECTIONS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Mua theo dịp</p>
+          <h2>Bộ sưu tập cho những khoảnh khắc đáng nhớ</h2>
+        </div>
+        <a class="link-arrow" href="/bo-suu-tap/">Tất cả bộ sưu tập <Icon name="arrow" /></a>
+      </div>
+      <div class="coll-grid">
+        {collections.map((c, i) => (
+          <a class:list={['coll reveal', { 'coll--lg': i === 0 }]} href={`/bo-suu-tap/${c.slug}/`} style={`transition-delay:${i * 80}ms`}>
+            <div class="coll__art"><ProductArt art={c.art} tone={c.tone} ratio={i === 0 ? 'portrait' : 'square'} /></div>
+            <div class="coll__body">
+              <span class="coll__kicker">{c.kicker}</span>
+              <h3>{c.name}</h3>
+              <span class="coll__cta">Khám phá <Icon name="arrow" size={16} /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Được yêu thích</p>
+          <h2>Những món được chọn nhiều nhất tuần này</h2>
+        </div>
+        <a class="link-arrow" href="/san-pham/">Xem tất cả sản phẩm <Icon name="arrow" /></a>
+      </div>
+      <div class="grid-products grid-products--4">
+        {featured.map((p) => <div class="reveal"><ProductCard product={p} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section section--dark process">
+    <div class="container process__grid">
+      <div class="process__intro reveal">
+        <p class="eyebrow">Cách chúng tôi làm</p>
+        <h2>Chậm một chút, để mỗi món đồ được làm đến nơi đến chốn.</h2>
+        <p class="lead">Không dây chuyền, không sản xuất hàng loạt. Mỗi sản phẩm của TD Handmade đi qua bốn công đoạn thủ công tại xưởng.</p>
+        <a class="link-arrow" href="/gioi-thieu/">Câu chuyện của xưởng <Icon name="arrow" /></a>
+      </div>
+      <ol class="process__steps">
+        {steps.map((s, i) => (
+          <li class="reveal" style={`transition-delay:${i * 90}ms`}>
+            <span class="process__n">{s.n}</span>
+            <div><h3>{s.t}</h3><p>{s.d}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Danh mục</p>
+          <h2>Tìm món decor cho từng góc nhà</h2>
+        </div>
+      </div>
+      <div class="cat-grid">
+        {categories.map((c, i) => (
+          <a class="cat reveal" href={`/san-pham/?danh-muc=${c.slug}`} style={`transition-delay:${(i % 3) * 70}ms`}>
+            <div class="cat__art"><ProductArt art={c.art} tone={c.tone} ratio="wide" /></div>
+            <div class="cat__body">
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+            <span class="cat__go"><Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONALIZE -->
+  <section class="section section--sand" id="khac-ten">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Thử ngay</p>
+          <h2>Gõ tên của bạn, xem nó nằm trên thớ gỗ.</h2>
+        </div>
+        <p class="lead" style="max-width:42ch">Khắc tên, ngày kỷ niệm hay một lời nhắn riêng. Miễn phí cho mọi sản phẩm có biểu tượng khắc tên.</p>
+      </div>
+      <div class="reveal"><EngravePreview /></div>
+      <div class="personal__cta reveal">
+        <a class="btn" href="/bo-suu-tap/khac-ten/">Xem sản phẩm khắc tên <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B -->
+  <section class="section">
+    <div class="container b2b">
+      <div class="b2b__art reveal" aria-hidden="true">
+        <ProductArt art="box" tone="pine" ratio="square" />
+        <div class="b2b__chip"><Icon name="building" size={20} /> Khắc logo miễn phí từ 30 sản phẩm</div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Khách hàng doanh nghiệp</p>
+        <h2>Quà tặng doanh nghiệp mang dấu ấn thương hiệu của bạn.</h2>
+        <p class="lead">Quà Tết, tri ân khách hàng, quà sự kiện hay bộ welcome kit cho nhân viên mới. Thiết kế mẫu miễn phí, báo giá trong 24 giờ, xuất hóa đơn VAT.</p>
+        <ul class="checks">
+          <li><Icon name="check" size={18} /> Thiết kế và dựng mẫu miễn phí</li>
+          <li><Icon name="check" size={18} /> Năng lực 3.000 sản phẩm mỗi tháng</li>
+          <li><Icon name="check" size={18} /> Đóng gói hộp quà cao cấp, kèm thiệp</li>
+          <li><Icon name="check" size={18} /> Giao hàng tận nơi trên toàn quốc</li>
+        </ul>
+        <a class="btn btn--accent" href="/doanh-nghiep/">Nhận báo giá <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Khách hàng nói gì</p>
+          <h2>Được gửi đi bằng tay, nhận lại bằng những lời khen.</h2>
+        </div>
+        <p class="rating"><span class="stars" aria-hidden="true">{[1,2,3,4,5].map(() => <Icon name="star" size={18} />)}</span> 4,9/5 từ hơn 2.300 đánh giá</p>
+      </div>
+      <div class="quotes">
+        {testimonials.map((t, i) => (
+          <figure class="quote reveal" style={`transition-delay:${i * 90}ms`}>
+            <blockquote>“{t.quote}”</blockquote>
+            <figcaption><strong>{t.name}</strong><span>{t.place}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Nhật ký xưởng</p>
+          <h2>Chuyện gỗ, chuyện nghề</h2>
+        </div>
+        <a class="link-arrow" href="/blog/">Đọc tất cả bài viết <Icon name="arrow" /></a>
+      </div>
+      <div class="posts">
+        {posts.map((p) => (
+          <article class="post reveal">
+            <a class="post__art" href={`/blog/${p.slug}/`} tabindex="-1" aria-hidden="true"><ProductArt art={p.art} tone={p.tone} ratio="wide" /></a>
+            <p class="post__meta"><time datetime={p.date}>{formatDate(p.date)}</time> · {p.readTime}</p>
+            <h3><a href={`/blog/${p.slug}/`}>{p.title}</a></h3>
+            <p class="muted">{p.excerpt}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) var(--section); overflow: hidden; }
+  .hero__grid { display: grid; gap: var(--space-8); align-items: center; }
+  .hero__title { font-size: var(--fs-hero); font-weight: 380; line-height: 1.04; letter-spacing: -0.025em; }
+  .hero__title em { font-style: italic; color: var(--c-accent); font-weight: 360; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-6) var(--space-7); }
+  .hero__stats { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-7); margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--c-line); }
+  .hero__stats div { display: flex; flex-direction: column-reverse; }
+  .hero__stats dt { font-size: var(--fs-xs); color: var(--c-ink-soft); letter-spacing: 0.04em; }
+  .hero__stats dd { margin: 0; font-family: var(--f-display); font-size: 2rem; line-height: 1.1; }
+  .hero__stats dd span { font-size: 1rem; color: var(--c-ink-soft); }
+  .hero__visual { position: relative; aspect-ratio: 1 / 1.05; max-width: 620px; width: 100%; margin-inline: auto; }
+  .hero__main { position: absolute; inset: 0 18% 8% 0; border-radius: 200px 200px var(--radius-lg) var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
+  .hero__side { position: absolute; width: 40%; aspect-ratio: 1; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); border: 6px solid var(--c-bg); }
+  .hero__side--a { right: 0; top: 10%; }
+  .hero__side--b { right: 8%; bottom: 0; width: 36%; }
+  .hero__stamp { position: absolute; left: -2%; bottom: 4%; width: 120px; height: 120px; color: var(--c-ink); background: var(--c-bg); border-radius: 50%; display: grid; place-items: center; box-shadow: var(--shadow); }
+  .hero__stamp svg { position: absolute; inset: 0; animation: spin 24s linear infinite; font-family: var(--f-body); font-weight: 600; }
+  .hero__stamp span { font-family: var(--f-display); font-size: 1.6rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (min-width: 1000px) { .hero__grid { grid-template-columns: 1.05fr 1fr; gap: var(--space-9); } }
+
+  .trust { border-block: 1px solid var(--c-line); background: var(--c-surface); }
+  .trust__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); padding-block: var(--space-6); }
+  .trust__grid > div { display: flex; gap: var(--space-3); align-items: center; color: var(--c-accent); }
+  .trust__grid p { margin: 0; display: grid; color: var(--c-ink); line-height: 1.35; }
+  .trust__grid strong { font-size: var(--fs-sm); }
+  .trust__grid span { font-size: var(--fs-xs); color: var(--c-ink-soft); }
+  @media (min-width: 900px) { .trust__grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .coll-grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr 1fr; }
+  .coll { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: #FFF8EE; isolation: isolate; aspect-ratio: 1; }
+  .coll--lg { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+  @media (max-width: 599px) { .coll-grid { grid-template-columns: 1fr; } .coll { aspect-ratio: 16 / 10; } }
+  .coll__art { position: absolute; inset: 0; z-index: -1; }
+  .coll__art :global(svg) { width: 100%; height: 100%; transition: transform 1s var(--ease); }
+  .coll:hover .coll__art :global(svg) { transform: scale(1.05); }
+  .coll::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgb(30 20 12 / 0.78)); }
+  .coll__body { position: absolute; inset: auto 0 0 0; padding: clamp(1rem, 3vw, 2rem); }
+  .coll__kicker { font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+  .coll h3 { margin: 4px 0 var(--space-2); font-size: clamp(1.2rem, 0.9rem + 1.2vw, 2rem); color: #FFF8EE; }
+  .coll__cta { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); font-weight: 600; }
+  .coll:hover { color: #FFF8EE; }
+  @media (min-width: 900px) {
+    .coll-grid { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .coll--lg { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: auto; }
+    .coll:nth-child(4) { grid-column: 2 / span 2; aspect-ratio: auto; }
+  }
+
+  .process__grid { display: grid; gap: var(--space-8); }
+  .process__intro .link-arrow { color: var(--c-gold); }
+  .process__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .process__steps li { display: grid; grid-template-columns: 64px 1fr; gap: var(--space-5); padding-block: var(--space-6); border-top: 1px solid rgb(255 255 255 / 0.14); }
+  .process__steps li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  .process__n { font-family: var(--f-display); font-size: 2rem; color: var(--c-gold); line-height: 1; }
+  .process__steps h3 { margin-bottom: var(--space-2); }
+  .process__steps p { margin: 0; color: #CDBFAB; }
+  @media (min-width: 1000px) { .process__grid { grid-template-columns: 1fr 1.1fr; gap: var(--space-9); } .process__intro { position: sticky; top: 120px; align-self: start; } }
+
+  .cat-grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
+  .cat { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: var(--space-5); align-items: center; padding: var(--space-3); padding-right: var(--space-7); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); text-decoration: none; transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease), transform var(--t) var(--ease); }
+  .cat:hover { color: var(--c-ink); border-color: var(--c-ink-soft); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .cat__art { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; }
+  .cat__body { padding-right: var(--space-6); }
+  .cat h3 { font-size: 1.2rem; margin-bottom: 4px; }
+  .cat p { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-soft); line-height: 1.5; }
+  .cat__go { position: absolute; right: var(--space-5); top: 50%; translate: 0 -50%; color: var(--c-accent); transition: transform var(--t) var(--ease); }
+  .cat:hover .cat__go { transform: translateX(4px); }
+  @media (min-width: 700px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } .cat { grid-template-columns: 1fr; padding: var(--space-3) var(--space-3) var(--space-5); } .cat__body { padding-inline: var(--space-3) var(--space-7); } .cat__go { top: auto; bottom: var(--space-5); translate: none; } }
+
+  .personal__cta { margin-top: var(--space-7); text-align: center; }
+
+  .b2b { display: grid; gap: var(--space-8); align-items: center; }
+  .b2b__art { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 1; box-shadow: var(--shadow-lg); }
+  .b2b__chip { position: absolute; left: var(--space-5); bottom: var(--space-5); display: inline-flex; gap: var(--space-2); align-items: center; padding: 0.7rem 1.1rem; background: var(--c-surface); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 600; box-shadow: var(--shadow); }
+  .checks { list-style: none; padding: 0; margin: var(--space-5) 0 var(--space-7); display: grid; gap: var(--space-3); }
+  .checks li { display: flex; gap: var(--space-3); align-items: center; }
+  .checks :global(svg) { color: var(--c-success); flex: none; }
+  @media (min-width: 1000px) { .b2b { grid-template-columns: 1fr 1fr; gap: var(--space-9); } }
+
+  .rating { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-weight: 600; }
+  .stars { display: inline-flex; color: var(--c-accent); }
+  .stars :global(svg) { fill: currentColor; }
+  .quotes { display: grid; gap: var(--space-5); }
+  .quote { margin: 0; padding: var(--space-6); background: var(--c-surface); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-6); }
+  .quote blockquote { margin: 0; font-family: var(--f-display); font-size: 1.25rem; line-height: 1.5; font-weight: 380; }
+  .quote figcaption { display: grid; font-size: var(--fs-sm); }
+  .quote figcaption span { color: var(--c-ink-soft); }
+  @media (min-width: 900px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
+
+  .posts { display: grid; gap: var(--space-7) var(--space-5); }
+  .post__art { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; margin-bottom: var(--space-4); }
+  .post__meta { font-size: var(--fs-xs); color: var(--c-ink-soft); margin-bottom: var(--space-2); }
+  .post h3 { font-size: 1.3rem; margin-bottom: var(--space-2); }
+  .post h3 a { text-decoration: none; }
+  @media (min-width: 900px) { .posts { grid-template-columns: repeat(3, 1fr); } }
+</style>

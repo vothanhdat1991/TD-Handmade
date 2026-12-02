@@ -1,0 +1,5 @@
+# Chặn truy cập trực tiếp vào file cấu hình và thư viện
+<FilesMatch "^(config|_lib)\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

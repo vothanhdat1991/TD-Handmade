@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import Icon from '../../components/Icon.astro';
+import { collections, products } from '../../data/products';
+---
+<Base title="Bộ sưu tập" description="Bộ sưu tập decor gỗ theo dịp: Giáng sinh, Tết Đinh Mùi 2027, quà tân gia và quà khắc tên cá nhân hóa.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Bộ sưu tập</li></ol></nav>
+      <p class="eyebrow">Mua theo dịp</p>
+      <h1>Bộ sưu tập</h1>
+      <p class="lead">Mỗi bộ sưu tập là một câu chuyện, được chọn lọc cho một khoảnh khắc trong năm.</p>
+    </div>
+  </section>
+  <section class="container colls">
+    {collections.map((c, i) => {
+      const count = products.filter((p) => p.collections.includes(c.slug)).length;
+      return (
+        <a class:list={['crow reveal', { 'crow--rev': i % 2 }]} href={`/bo-suu-tap/${c.slug}/`}>
+          <div class="crow__art"><ProductArt art={c.art} tone={c.tone} ratio="wide" /></div>
+          <div class="crow__body">
+            <p class="eyebrow">{c.kicker}</p>
+            <h2>{c.name}</h2>
+            <p class="lead">{c.blurb}</p>
+            <span class="link-arrow">{count} sản phẩm · Khám phá <Icon name="arrow" /></span>
+          </div>
+        </a>
+      );
+    })}
+  </section>
+</Base>
+<style>
+  .colls { display: grid; gap: var(--space-8); padding-bottom: var(--section); }
+  .crow { display: grid; gap: var(--space-6); align-items: center; text-decoration: none; }
+  .crow:hover { color: var(--c-ink); }
+  .crow__art { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden; }
+  .crow__art :global(svg) { width: 100%; height: 100%; transition: transform 1s var(--ease); }
+  .crow:hover .crow__art :global(svg) { transform: scale(1.04); }
+  @media (min-width: 900px) {
+    .crow { grid-template-columns: 1.2fr 1fr; gap: var(--space-9); }
+    .crow--rev .crow__art { order: 2; }
+  }
+</style>

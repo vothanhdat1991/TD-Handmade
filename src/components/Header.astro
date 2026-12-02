@@ -1,0 +1,144 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site, formatVND } from '../data/site';
+const path = Astro.url.pathname;
+---
+<div class="announce">
+  <div class="container announce__inner">
+    <p>Miễn phí giao hàng cho đơn từ {formatVND(site.freeShipThreshold)} · Khắc tên miễn phí · Thanh toán khi nhận hàng</p>
+  </div>
+</div>
+<header class="header" data-header>
+  <div class="container header__inner">
+    <button class="icon-btn header__menu" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-nav" data-menu-open>
+      <Icon name="menu" size={24} />
+    </button>
+    <Logo />
+    <nav class="header__nav" aria-label="Điều hướng chính">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header__actions">
+      <a class="icon-btn" href="/san-pham/#tim-kiem" aria-label="Tìm sản phẩm"><Icon name="search" size={22} /></a>
+      <button class="icon-btn cart-btn" type="button" aria-label="Mở giỏ hàng" data-cart-open>
+        <Icon name="cart" size={22} />
+        <span class="cart-btn__count" data-cart-count hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mobile-nav" hidden data-mnav>
+  <div class="mnav__backdrop" data-menu-close></div>
+  <div class="mnav__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mnav__top">
+      <Logo />
+      <button class="icon-btn" type="button" aria-label="Đóng menu" data-menu-close><Icon name="close" size={24} /></button>
+    </div>
+    <ul class="mnav__list">
+      <li><a href="/">Trang chủ</a></li>
+      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      <li><a href="/lien-he/">Liên hệ</a></li>
+    </ul>
+    <div class="mnav__foot">
+      <a class="btn btn--block" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" /> Chat Zalo với xưởng</a>
+      <a class="mnav__phone" href={site.phoneHref}><Icon name="phone" size={18} /> {site.phone}</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const mnav = document.querySelector<HTMLElement>('[data-mnav]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const open = () => {
+    mnav.hidden = false;
+    requestAnimationFrame(() => mnav.classList.add('is-open'));
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    mnav.querySelector<HTMLElement>('a')?.focus();
+  };
+  const close = () => {
+    mnav.classList.remove('is-open');
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    setTimeout(() => (mnav.hidden = true), 300);
+    openBtn.focus();
+  };
+  openBtn.addEventListener('click', open);
+  mnav.querySelectorAll('[data-menu-close]').forEach((b) => b.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mnav.hidden) close(); });
+</script>
+
+<style>
+  .announce { background: var(--c-ink); color: #E9DCC8; font-size: var(--fs-xs); letter-spacing: 0.04em; }
+  .announce__inner { padding-block: 0.6rem; text-align: center; }
+  .announce p { margin: 0; }
+  @media (max-width: 640px) { .announce p { font-size: 0.75rem; } }
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgb(247 242 234 / 0.88);
+    backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .header.is-scrolled { border-color: var(--c-line); box-shadow: 0 6px 20px -16px rgb(43 31 22 / 0.4); }
+  .header__inner { display: flex; align-items: center; gap: var(--space-5); min-height: 76px; }
+  .header__nav { margin-inline: auto; display: none; }
+  .header__nav ul { display: flex; gap: clamp(1rem, 2vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  .header__nav a {
+    position: relative; display: inline-flex; align-items: center; min-height: 44px;
+    font-size: var(--fs-sm); font-weight: 500; text-decoration: none;
+  }
+  .header__nav a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform var(--t) var(--ease);
+  }
+  .header__nav a:hover::after, .header__nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+  .header__actions { display: flex; gap: var(--space-1); margin-left: auto; }
+  .icon-btn {
+    position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px;
+    background: none; border: 0; border-radius: 50%; cursor: pointer; color: var(--c-ink);
+    transition: background var(--t-fast) var(--ease);
+  }
+  .icon-btn:hover { background: var(--c-sand); color: var(--c-ink); }
+  .cart-btn__count {
+    position: absolute; top: 4px; right: 2px; min-width: 19px; height: 19px; padding: 0 5px;
+    display: grid; place-items: center; border-radius: 10px;
+    background: var(--c-accent); color: #fff; font-size: 11px; font-weight: 600; line-height: 1;
+  }
+  .cart-btn__count.bump { animation: bump 420ms var(--ease); }
+  @keyframes bump { 40% { transform: scale(1.35); } }
+  @media (min-width: 1024px) {
+    .header__menu { display: none; }
+    .header__nav { display: block; }
+    .header__actions { margin-left: 0; }
+  }
+  @media (max-width: 1023px) { .header__inner { gap: var(--space-2); } }
+
+  .mnav { position: fixed; inset: 0; z-index: 200; }
+  .mnav__backdrop { position: absolute; inset: 0; background: rgb(43 31 22 / 0.45); opacity: 0; transition: opacity var(--t) var(--ease); }
+  .mnav__panel {
+    position: absolute; inset: 0 auto 0 0; width: min(88vw, 380px); background: var(--c-bg);
+    display: flex; flex-direction: column; padding: var(--space-4) var(--space-5) var(--space-6);
+    transform: translateX(-100%); transition: transform var(--t) var(--ease); overflow-y: auto;
+  }
+  .mnav.is-open .mnav__backdrop { opacity: 1; }
+  .mnav.is-open .mnav__panel { transform: none; }
+  .mnav__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
+  .mnav__list { list-style: none; margin: 0; padding: 0; }
+  .mnav__list a {
+    display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--c-line);
+    font-family: var(--f-display); font-size: 1.5rem; text-decoration: none;
+  }
+  .mnav__foot { margin-top: auto; padding-top: var(--space-6); display: grid; gap: var(--space-4); }
+  .mnav__phone { display: inline-flex; gap: var(--space-2); align-items: center; justify-content: center; min-height: 44px; text-decoration: none; font-weight: 600; }
+</style>

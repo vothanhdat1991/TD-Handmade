@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { products, categories } from '../../data/products';
+---
+<Base title="Cửa hàng decor gỗ thủ công" description="Toàn bộ sản phẩm decor gỗ thủ công của TD Handmade: đồng hồ gỗ, tranh gỗ, đèn gỗ, kệ treo, khay hộp và quà khắc tên.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Cửa hàng</li></ol></nav>
+      <h1>Cửa hàng</h1>
+      <p class="lead">{products.length} món decor gỗ được làm bằng tay. Lọc theo danh mục hoặc tìm theo tên.</p>
+    </div>
+  </section>
+
+  <section class="shop" id="tim-kiem">
+    <div class="container">
+      <div class="toolbar" role="search">
+        <div class="chips" role="group" aria-label="Lọc theo danh mục">
+          <button type="button" class="chip" aria-pressed="true" data-filter="">Tất cả</button>
+          {categories.map((c) => <button type="button" class="chip" aria-pressed="false" data-filter={c.slug}>{c.name}</button>)}
+        </div>
+        <div class="toolbar__right">
+          <label class="search">
+            <span class="sr-only">Tìm sản phẩm</span>
+            <Icon name="search" size={18} />
+            <input type="search" placeholder="Tìm sản phẩm..." data-search autocomplete="off" />
+          </label>
+          <label class="sort">
+            <span class="sr-only">Sắp xếp</span>
+            <select class="select" data-sort>
+              <option value="">Nổi bật</option>
+              <option value="asc">Giá thấp đến cao</option>
+              <option value="desc">Giá cao đến thấp</option>
+              <option value="name">Tên A–Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <p class="result" aria-live="polite" data-result>{products.length} sản phẩm</p>
+      <div class="grid-products grid-products--4" data-grid>
+        {products.map((p, i) => <div class="cell" data-i={i}><ProductCard product={p} eager={i < 4} /></div>)}
+      </div>
+      <div class="empty" hidden data-empty>
+        <p>Không tìm thấy sản phẩm phù hợp.</p>
+        <button type="button" class="btn btn--ghost" data-reset>Xóa bộ lọc</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const cells = Array.from(grid.querySelectorAll<HTMLElement>('.cell'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const sort = document.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const result = document.querySelector<HTMLElement>('[data-result]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const params = new URLSearchParams(location.search);
+  let cat = params.get('danh-muc') || '';
+  search.value = params.get('q') || '';
+
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
+
+  function apply() {
+    const q = norm(search.value.trim());
+    let shown = 0;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === cat)));
+    const sorted = [...cells].sort((a, b) => {
+      const pa = a.querySelector<HTMLElement>('.pcard')!.dataset, pb = b.querySelector<HTMLElement>('.pcard')!.dataset;
+      if (sort.value === 'asc') return +pa.price! - +pb.price!;
+      if (sort.value === 'desc') return +pb.price! - +pa.price!;
+      if (sort.value === 'name') return pa.name!.localeCompare(pb.name!, 'vi');
+      return +a.dataset.i! - +b.dataset.i!;
+    });
+    sorted.forEach((cell) => {
+      const d = cell.querySelector<HTMLElement>('.pcard')!.dataset;
+      const ok = (!cat || d.category === cat) && (!q || norm(d.name!).includes(q));
+      cell.hidden = !ok;
+      if (ok) shown++;
+      grid.appendChild(cell);
+    });
+    result.textContent = `${shown} sản phẩm`;
+    empty.hidden = shown > 0;
+    const u = new URL(location.href);
+    cat ? u.searchParams.set('danh-muc', cat) : u.searchParams.delete('danh-muc');
+    search.value ? u.searchParams.set('q', search.value) : u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+  chips.forEach((c) => c.addEventListener('click', () => { cat = c.dataset.filter || ''; apply(); }));
+  search.addEventListener('input', apply);
+  sort.addEventListener('change', apply);
+  document.querySelector('[data-reset]')!.addEventListener('click', () => { cat = ''; search.value = ''; apply(); });
+  apply();
+  if (location.hash === '#tim-kiem') search.focus();
+</script>
+
+<style>
+  .page-hero { padding-bottom: var(--space-6); }
+  .shop { padding-bottom: var(--section); }
+  .toolbar { display: grid; gap: var(--space-4); padding-block: var(--space-4); border-block: 1px solid var(--c-line); position: sticky; top: 76px; z-index: 5; background: var(--c-bg); }
+  .chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-block: 2px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 44px; padding: 0 var(--space-5); border: 1.5px solid var(--c-line); border-radius: var(--radius-pill); background: var(--c-surface); cursor: pointer; font-size: var(--fs-sm); font-weight: 500; transition: all var(--t-fast) var(--ease); }
+  .chip:hover { border-color: var(--c-ink-soft); }
+  .chip[aria-pressed='true'] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-bg); }
+  .toolbar__right { display: flex; gap: var(--space-3); }
+  .search { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1.5px solid var(--c-line); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink-soft); }
+  .search:focus-within { border-color: var(--c-accent); }
+  .search input { border: 0; background: none; outline: none; width: 100%; min-height: 40px; color: var(--c-ink); }
+  .sort .select { min-height: 44px; border-radius: var(--radius-pill); padding-inline: var(--space-4) var(--space-6); }
+  .result { margin: var(--space-5) 0 var(--space-6); font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .empty { text-align: center; padding: var(--space-9) 0; }
+  @media (min-width: 1100px) {
+    .toolbar { grid-template-columns: 1fr auto; align-items: center; }
+    .chips { margin: 0; padding-inline: 0; flex-wrap: wrap; }
+    .search { width: 240px; flex: none; }
+  }
+</style>

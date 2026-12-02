@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Không tìm thấy trang" noindex>
+  <section class="container nf">
+    <p class="nf__code">404</p>
+    <h1>Trang này đã đi lạc vào rừng gỗ.</h1>
+    <p class="lead">Đường dẫn có thể đã thay đổi hoặc không còn tồn tại.</p>
+    <div class="nf__actions">
+      <a class="btn btn--accent" href="/">Về trang chủ</a>
+      <a class="btn btn--ghost" href="/san-pham/">Xem sản phẩm <Icon name="arrow" /></a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { text-align: center; padding-block: var(--space-9); }
+  .nf__code { font-family: var(--f-display); font-size: clamp(6rem, 20vw, 12rem); line-height: 1; color: var(--c-sand-deep); margin: 0; }
+  .nf .lead { margin-inline: auto; }
+  .nf__actions { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin-top: var(--space-6); }
+</style>

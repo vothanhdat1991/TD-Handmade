@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import EngravePreview from '../components/EngravePreview.astro';
+const steps = [
+  ['Gửi ý tưởng', 'Mô tả món đồ bạn muốn, kèm ảnh tham khảo nếu có.'],
+  ['Nhận bản phác thảo', 'Xưởng gửi bản vẽ và báo giá trong 24 giờ, miễn phí.'],
+  ['Duyệt và đặt cọc', 'Chỉnh sửa đến khi bạn ưng ý, đặt cọc 30% để bắt đầu.'],
+  ['Chế tác và giao hàng', 'Cập nhật ảnh tiến độ, giao tận nơi và thanh toán phần còn lại.'],
+];
+---
+<Base title="Đặt làm riêng theo yêu cầu" description="Đặt làm đồ decor gỗ theo ý tưởng riêng: khắc tên, khắc logo, thiết kế theo kích thước. Phác thảo và báo giá miễn phí trong 24 giờ.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Đặt làm riêng</li></ol></nav>
+      <p class="eyebrow">Thiết kế theo yêu cầu</p>
+      <h1>Ý tưởng của bạn, đôi tay của xưởng.</h1>
+      <p class="lead">Từ một tấm bảng tên nhỏ đến bức tranh gỗ cho cả bức tường, chúng tôi làm theo đúng câu chuyện bạn muốn kể.</p>
+    </div>
+  </section>
+  <section class="container">
+    <ol class="steps">
+      {steps.map(([t, d], i) => <li class="reveal"><span>0{i + 1}</span><h2>{t}</h2><p>{d}</p></li>)}
+    </ol>
+  </section>
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Thử khắc tên</p><h2>Xem trước nội dung khắc</h2></div></div>
+      <EngravePreview />
+    </div>
+  </section>
+  <section class="section">
+    <div class="container custom">
+      <div>
+        <p class="eyebrow">Gửi yêu cầu</p>
+        <h2>Kể cho chúng tôi nghe ý tưởng của bạn</h2>
+        <p class="lead">Bạn có thể gửi ảnh tham khảo qua Zalo sau khi gửi form. Xưởng sẽ liên hệ trong vòng 24 giờ.</p>
+      </div>
+      <div class="custom__form">
+        <LeadForm type="custom" submit="Gửi yêu cầu thiết kế" success="Đã nhận ý tưởng của bạn! Xưởng sẽ gửi phác thảo và báo giá trong vòng 24 giờ." fields={[
+          { name: 'Họ và tên', required: true, autocomplete: 'name' },
+          { name: 'Số điện thoại', type: 'tel', required: true, autocomplete: 'tel', hint: 'Số có dùng Zalo để nhận bản phác thảo.' },
+          { name: 'Loại sản phẩm', type: 'select', required: true, options: ['Bảng tên, biển hiệu', 'Tranh gỗ', 'Đồng hồ', 'Đèn gỗ', 'Kệ, giá treo', 'Hộp quà, khay', 'Khác'] },
+          { name: 'Ngân sách dự kiến', type: 'select', options: ['Dưới 500.000₫', '500.000₫ – 1.000.000₫', '1.000.000₫ – 3.000.000₫', 'Trên 3.000.000₫'] },
+          { name: 'Ngày cần nhận', type: 'date' },
+          { name: 'Số lượng', type: 'number' },
+          { name: 'Mô tả ý tưởng', type: 'textarea', required: true },
+        ]} />
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .steps { list-style: none; margin: 0; padding: 0 0 var(--section); display: grid; gap: var(--space-5); }
+  .steps li { padding: var(--space-6); border-top: 2px solid var(--c-ink); }
+  .steps span { font-family: var(--f-display); font-size: 2rem; color: var(--c-accent); }
+  .steps h2 { font-size: var(--fs-xl); margin: var(--space-3) 0 var(--space-2); }
+  .steps p { margin: 0; color: var(--c-ink-soft); }
+  @media (min-width: 800px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+  .custom { display: grid; gap: var(--space-7); }
+  .custom__form { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 3rem); }
+  @media (min-width: 1000px) { .custom { grid-template-columns: 1fr 1.4fr; gap: var(--space-9); } }
+</style>

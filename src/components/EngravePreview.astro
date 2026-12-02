@@ -1,0 +1,81 @@
+---
+// Khung xem trước khắc tên trực tiếp
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['engrave', { 'engrave--compact': compact }]} data-engrave>
+  <div class="engrave__stage" aria-hidden="true">
+    <svg viewBox="0 0 520 300" class="engrave__svg">
+      <defs>
+        <linearGradient id="eg-wood" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#D8B489" /><stop offset="0.6" stop-color="#BE9264" /><stop offset="1" stop-color="#A57A4E" />
+        </linearGradient>
+        <filter id="eg-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.01 0.22" numOctaves="3" seed="3" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.35 0" />
+          <feComposite in2="SourceGraphic" operator="in" />
+          <feBlend in2="SourceGraphic" mode="multiply" />
+        </filter>
+        <filter id="eg-burn"><feGaussianBlur stdDeviation="0.5" /></filter>
+      </defs>
+      <rect x="20" y="30" width="480" height="240" rx="120" fill="#7E5634" />
+      <rect x="26" y="34" width="468" height="228" rx="114" fill="url(#eg-wood)" filter="url(#eg-grain)" />
+      <text x="260" y="160" text-anchor="middle" dominant-baseline="middle" fill="#3A2416" fill-opacity="0.88" filter="url(#eg-burn)" font-size="58" data-engrave-text font-family="Fraunces Variable, Georgia, serif">Nhà Mình</text>
+      <text x="260" y="215" text-anchor="middle" fill="#3A2416" fill-opacity="0.7" font-size="16" letter-spacing="6" font-family="Be Vietnam Pro, sans-serif" data-engrave-sub>EST. 2026</text>
+    </svg>
+  </div>
+  <div class="engrave__controls">
+    <div class="field">
+      <label for="eg-name">Nội dung khắc</label>
+      <input id="eg-name" class="input" maxlength="24" value="Nhà Mình" data-engrave-input autocomplete="off" />
+      <span class="field-hint">Tối đa 24 ký tự. Xưởng gửi bản xem trước qua Zalo trước khi khắc.</span>
+    </div>
+    <div class="field">
+      <label for="eg-sub">Dòng phụ</label>
+      <input id="eg-sub" class="input" maxlength="20" value="EST. 2026" data-engrave-sub-input autocomplete="off" />
+    </div>
+    <fieldset class="engrave__fonts">
+      <legend>Kiểu chữ</legend>
+      <label><input type="radio" name="eg-font" value="Fraunces Variable, Georgia, serif" checked /> <span style="font-family: var(--f-display)">Cổ điển</span></label>
+      <label><input type="radio" name="eg-font" value="Be Vietnam Pro, sans-serif" /> <span>Hiện đại</span></label>
+      <label><input type="radio" name="eg-font" value="'Brush Script MT', 'Segoe Script', cursive" /> <span style="font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 1.2em">Viết tay</span></label>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-engrave]').forEach((root) => {
+    const text = root.querySelector<SVGTextElement>('[data-engrave-text]')!;
+    const sub = root.querySelector<SVGTextElement>('[data-engrave-sub]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-engrave-input]')!;
+    const subIn = root.querySelector<HTMLInputElement>('[data-engrave-sub-input]')!;
+    const fit = () => {
+      text.textContent = input.value.trim() || 'Tên của bạn';
+      const len = text.textContent.length;
+      text.setAttribute('font-size', String(len > 16 ? 36 : len > 11 ? 46 : 58));
+    };
+    input.addEventListener('input', fit);
+    subIn.addEventListener('input', () => (sub.textContent = subIn.value.toUpperCase()));
+    root.querySelectorAll<HTMLInputElement>('input[name="eg-font"]').forEach((r) =>
+      r.addEventListener('change', () => text.setAttribute('font-family', r.value)),
+    );
+  });
+</script>
+
+<style>
+  .engrave { display: grid; gap: var(--space-6); align-items: center; }
+  .engrave__stage {
+    background: radial-gradient(120% 90% at 50% 20%, #F3EADD, #E0D1BD);
+    border-radius: var(--radius-lg); padding: clamp(1rem, 4vw, 3rem); box-shadow: inset 0 0 0 1px rgb(43 31 22 / 0.06);
+  }
+  .engrave__svg { width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgb(43 31 22 / 0.25)); }
+  .engrave__fonts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .engrave__fonts legend { font-size: var(--fs-sm); font-weight: 600; margin-bottom: var(--space-2); padding: 0; }
+  .engrave__fonts label {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4);
+    border: 1.5px solid var(--c-line); border-radius: var(--radius-pill); cursor: pointer; background: var(--c-surface);
+  }
+  .engrave__fonts label:has(input:checked) { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-bg); }
+  .engrave__fonts input { accent-color: var(--c-accent); }
+  @media (min-width: 900px) { .engrave:not(.engrave--compact) { grid-template-columns: 1.3fr 1fr; gap: var(--space-8); } }
+</style>

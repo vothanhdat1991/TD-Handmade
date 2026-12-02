@@ -1,0 +1,216 @@
+---
+// Ảnh minh họa SVG cho sản phẩm khi chưa có ảnh chụp thật.
+interface Props {
+  art: string;
+  tone: string;
+  label?: string;
+  ratio?: 'portrait' | 'square' | 'wide';
+  class?: string;
+}
+const { art, tone, label = '', ratio = 'portrait', class: cls = '' } = Astro.props;
+const id = 'w' + Math.random().toString(36).slice(2, 8);
+
+const tones: Record<string, [string, string, string]> = {
+  oak: ['#D2AD82', '#B48A5E', '#9C7348'],
+  walnut: ['#7A5238', '#5C3B27', '#43291A'],
+  pine: ['#E3C394', '#CBA270', '#B48958'],
+  teak: ['#A86E44', '#8A5532', '#6E4126'],
+};
+const backdrops: Record<string, [string, string]> = {
+  oak: ['#EDE4D6', '#DCCFBC'],
+  walnut: ['#E8E0D3', '#D3C6B2'],
+  pine: ['#E4E2D6', '#CFCBB8'],
+  teak: ['#EFE3D5', '#DCC8B3'],
+};
+const [w1, w2, w3] = tones[tone] ?? tones.oak;
+const [b1, b2] = backdrops[tone] ?? backdrops.oak;
+const vb = ratio === 'square' ? '0 50 400 400' : ratio === 'wide' ? '0 100 400 300' : '0 0 400 500';
+const wood = `url(#${id}-wood)`;
+const woodDark = `url(#${id}-wood2)`;
+---
+<svg class={`product-art ${cls}`} viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-label={label || 'Ảnh minh họa sản phẩm gỗ'} xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={b1} />
+      <stop offset="1" stop-color={b2} />
+    </linearGradient>
+    <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={w1} />
+      <stop offset="0.55" stop-color={w2} />
+      <stop offset="1" stop-color={w3} />
+    </linearGradient>
+    <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.28" numOctaves="3" seed="7" result="n" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 0.75" result="a" />
+      <feComposite in="a" in2="SourceGraphic" operator="in" result="g" />
+      <feBlend in="SourceGraphic" in2="g" mode="multiply" />
+    </filter>
+    <pattern id={`${id}-wood`} patternUnits="userSpaceOnUse" width="400" height="500">
+      <rect width="400" height="500" fill={`url(#${id}-g)`} filter={`url(#${id}-grain)`} />
+    </pattern>
+    <pattern id={`${id}-wood2`} patternUnits="userSpaceOnUse" width="400" height="500">
+      <rect width="400" height="500" fill={w3} filter={`url(#${id}-grain)`} />
+    </pattern>
+    <radialGradient id={`${id}-sh`}>
+      <stop offset="0" stop-color="#2B1F16" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#2B1F16" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${id}-glow`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE3A8" stop-opacity="0.95" />
+      <stop offset="1" stop-color="#F6B861" stop-opacity="0.6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="500" fill={`url(#${id}-bg)`} />
+  <rect y="360" width="400" height="140" fill={b2} opacity="0.55" />
+  <line x1="0" y1="360" x2="400" y2="360" stroke="#fff" stroke-opacity="0.35" />
+  <ellipse cx="200" cy="372" rx="130" ry="14" fill={`url(#${id}-sh)`} />
+
+  {art === 'clock' && (
+    <g>
+      <circle cx="200" cy="225" r="120" fill={woodDark} />
+      <circle cx="200" cy="220" r="118" fill={wood} />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i * Math.PI) / 6;
+        const r1 = i % 3 === 0 ? 88 : 96;
+        return <line x1={200 + Math.sin(a) * r1} y1={220 - Math.cos(a) * r1} x2={200 + Math.sin(a) * 104} y2={220 - Math.cos(a) * 104} stroke="#F4E6CF" stroke-width={i % 3 === 0 ? 5 : 2.5} stroke-linecap="round" />;
+      })}
+      <line x1="200" y1="220" x2="200" y2="150" stroke="#C9A061" stroke-width="6" stroke-linecap="round" />
+      <line x1="200" y1="220" x2="252" y2="245" stroke="#C9A061" stroke-width="4" stroke-linecap="round" />
+      <circle cx="200" cy="220" r="8" fill="#C9A061" />
+    </g>
+  )}
+
+  {art === 'wallart' && (
+    <g>
+      <rect x="70" y="95" width="260" height="240" rx="4" fill={woodDark} />
+      <rect x="84" y="109" width="232" height="212" fill="#F1E6D2" />
+      <path d="M84 321 L84 250 L140 200 L185 236 L240 170 L316 236 L316 321 Z" fill={wood} opacity="0.55" />
+      <path d="M84 321 L84 272 L130 246 L190 280 L250 225 L316 268 L316 321 Z" fill={wood} opacity="0.8" />
+      <path d="M84 321 L84 296 L150 280 L220 304 L280 284 L316 296 L316 321 Z" fill={woodDark} />
+      <circle cx="255" cy="150" r="18" fill="#D9A55A" opacity="0.85" />
+    </g>
+  )}
+
+  {art === 'lamp' && (
+    <g>
+      <ellipse cx="200" cy="205" rx="120" ry="110" fill="#FFD98A" opacity="0.18" />
+      <path d="M140 120 L260 120 L280 300 L120 300 Z" fill={wood} />
+      <path d="M150 140 L250 140 L265 285 L135 285 Z" fill={`url(#${id}-glow)`} />
+      {[0, 1, 2, 3].map((i) => <rect x={152 + i * 26} y="140" width="8" height="145" fill={wood} />)}
+      <circle cx="225" cy="180" r="16" fill={wood} />
+      <rect x="110" y="300" width="180" height="22" rx="4" fill={woodDark} />
+      <rect x="120" y="322" width="160" height="42" rx="4" fill={wood} />
+    </g>
+  )}
+
+  {art === 'shelf' && (
+    <g>
+      {[150, 235, 320].map((y, i) => (
+        <g>
+          <rect x={80 + (i % 2) * 30} y={y} width="210" height="16" rx="3" fill={wood} />
+          <rect x={80 + (i % 2) * 30} y={y + 16} width="210" height="4" fill={woodDark} opacity="0.6" />
+        </g>
+      ))}
+      <rect x="110" y="105" width="34" height="45" rx="4" fill="#C9BBA6" />
+      <path d="M127 105 C110 80 118 60 127 70 C134 60 146 82 127 105" fill="#6F8A62" />
+      <rect x="180" y="118" width="14" height="32" fill="#8A4C2C" /><rect x="196" y="112" width="12" height="38" fill="#3F5240" /><rect x="210" y="122" width="13" height="28" fill="#C9A061" />
+      <circle cx="245" cy="215" r="20" fill="#E3D6C2" /><rect x="160" y="200" width="44" height="35" rx="3" fill="#B98C5E" />
+      <rect x="140" y="292" width="60" height="28" rx="14" fill="#DDCDB7" />
+    </g>
+  )}
+
+  {art === 'tray' && (
+    <g>
+      <path d="M70 300 L330 300 L312 345 L88 345 Z" fill={woodDark} />
+      <path d="M60 285 L340 285 L330 305 L70 305 Z" fill={wood} />
+      <rect x="100" y="295" width="40" height="6" rx="3" fill="#2B1F16" opacity="0.35" />
+      <rect x="260" y="295" width="40" height="6" rx="3" fill="#2B1F16" opacity="0.35" />
+      <path d="M150 230 Q150 285 185 285 L215 285 Q250 285 250 230 Z" fill="#F4EEE4" />
+      <ellipse cx="200" cy="230" rx="50" ry="10" fill="#E6DCCD" />
+      <path d="M250 245 Q275 245 270 265 Q265 278 245 270" fill="none" stroke="#F4EEE4" stroke-width="7" />
+      <path d="M190 215 Q180 195 195 180 M210 215 Q220 192 205 175" stroke="#fff" stroke-opacity="0.7" stroke-width="3" fill="none" stroke-linecap="round" />
+    </g>
+  )}
+
+  {art === 'box' && (
+    <g>
+      <path d="M90 230 L310 230 L310 350 L90 350 Z" fill={wood} />
+      <path d="M80 200 L320 200 L320 232 L80 232 Z" fill={woodDark} />
+      <rect x="80" y="196" width="240" height="8" fill={wood} />
+      <rect x="160" y="265" width="80" height="50" rx="6" fill="none" stroke="#3A2A1D" stroke-opacity="0.45" stroke-width="3" />
+      <path d="M180 290 C190 270 210 270 220 290 C210 310 190 310 180 290" fill="#3A2A1D" opacity="0.4" />
+    </g>
+  )}
+
+  {art === 'plaque' && (
+    <g>
+      <line x1="150" y1="120" x2="200" y2="80" stroke="#7A6656" stroke-width="2" />
+      <line x1="250" y1="120" x2="200" y2="80" stroke="#7A6656" stroke-width="2" />
+      <circle cx="200" cy="80" r="5" fill="#7A6656" />
+      <rect x="70" y="120" width="260" height="140" rx="70" fill={woodDark} />
+      <rect x="76" y="124" width="248" height="130" rx="65" fill={wood} />
+      <text x="200" y="185" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="30" fill="#3A2A1D" opacity="0.85">Nhà Mình</text>
+      <text x="200" y="218" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="13" letter-spacing="4" fill="#3A2A1D" opacity="0.7">EST. 2026</text>
+    </g>
+  )}
+
+  {art === 'coaster' && (
+    <g>
+      <rect x="110" y="270" width="180" height="70" rx="6" fill={woodDark} />
+      {[0, 1, 2].map((i) => <ellipse cx="200" cy={300 - i * 14} rx="80" ry="22" fill={wood} stroke="#3A2A1D" stroke-opacity="0.25" />)}
+      <ellipse cx="270" cy="200" rx="62" ry="62" fill={wood} />
+      <circle cx="270" cy="200" r="40" fill="none" stroke="#3A2A1D" stroke-opacity="0.4" stroke-width="2" />
+      <path d="M270 175 C255 195 255 210 270 225 C285 210 285 195 270 175" fill="#3A2A1D" opacity="0.4" />
+    </g>
+  )}
+
+  {art === 'calendar' && (
+    <g>
+      <rect x="95" y="300" width="210" height="45" rx="5" fill={woodDark} />
+      <rect x="110" y="200" width="80" height="100" rx="6" fill={wood} />
+      <rect x="200" y="200" width="80" height="100" rx="6" fill={wood} />
+      <text x="150" y="268" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="56" fill="#3A2A1D" opacity="0.8">2</text>
+      <text x="240" y="268" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="56" fill="#3A2A1D" opacity="0.8">7</text>
+      <text x="200" y="330" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="14" letter-spacing="5" fill="#F4E6CF">THÁNG GIÊNG</text>
+      <path d="M300 140 C290 120 300 100 318 112 C330 92 352 118 330 140 Z" fill="#B5462E" opacity="0.85" />
+      <path d="M315 140 L310 200" stroke="#5C3B27" stroke-width="3" />
+    </g>
+  )}
+
+  {art === 'mirror' && (
+    <g>
+      {Array.from({ length: 24 }).map((_, i) => {
+        const a = (i * Math.PI) / 12;
+        return <line x1={200 + Math.sin(a) * 70} y1={220 - Math.cos(a) * 70} x2={200 + Math.sin(a) * 135} y2={220 - Math.cos(a) * 135} stroke={wood} stroke-width="11" stroke-linecap="round" />;
+      })}
+      <circle cx="200" cy="220" r="72" fill={woodDark} />
+      <circle cx="200" cy="220" r="64" fill="#DCE3E3" />
+      <path d="M160 200 Q180 170 215 165" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.7" fill="none" />
+    </g>
+  )}
+
+  {art === 'vase' && (
+    <g>
+      <path d="M200 150 C190 110 160 80 150 60 M200 150 C210 100 240 85 255 70 M200 150 C200 110 205 80 200 50" stroke="#8C7B5E" stroke-width="3" fill="none" />
+      {[[150, 60], [255, 70], [200, 50], [170, 85], [232, 92]].map(([x, y]) => <ellipse cx={x} cy={y} rx="12" ry="7" fill="#CDB68A" />)}
+      <path d="M170 150 L230 150 Q262 220 248 300 Q240 360 200 360 Q160 360 152 300 Q138 220 170 150 Z" fill={wood} />
+      <ellipse cx="200" cy="150" rx="30" ry="7" fill={woodDark} />
+    </g>
+  )}
+
+  {art === 'keychain' && (
+    <g>
+      <circle cx="200" cy="120" r="34" fill="none" stroke="#B9B2A8" stroke-width="6" />
+      <rect x="194" y="150" width="12" height="20" rx="3" fill="#B9B2A8" />
+      <rect x="120" y="170" width="160" height="170" rx="26" fill={woodDark} />
+      <rect x="125" y="173" width="150" height="162" rx="23" fill={wood} />
+      <circle cx="200" cy="192" r="7" fill="#3A2A1D" opacity="0.5" />
+      <text x="200" y="272" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="40" font-style="italic" fill="#3A2A1D" opacity="0.8">An</text>
+    </g>
+  )}
+</svg>
+
+<style>
+  .product-art { display: block; width: 100%; height: 100%; }
+</style>

@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import { posts, formatDate } from '../../data/posts';
+---
+<Base title="Nhật ký xưởng" description="Chuyện gỗ, chuyện nghề: mẹo chăm sóc đồ gỗ, hậu trường xưởng TD Handmade và gợi ý quà tặng.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Nhật ký xưởng</li></ol></nav>
+      <p class="eyebrow">Blog</p>
+      <h1>Nhật ký xưởng</h1>
+      <p class="lead">Chuyện gỗ, chuyện nghề và những gợi ý nhỏ cho ngôi nhà của bạn.</p>
+    </div>
+  </section>
+  <section class="container blist">
+    {posts.map((p, i) => (
+      <article class:list={['bitem reveal', { 'bitem--lead': i === 0 }]}>
+        <a class="bitem__art" href={`/blog/${p.slug}/`} tabindex="-1" aria-hidden="true"><ProductArt art={p.art} tone={p.tone} ratio="wide" /></a>
+        <div>
+          <p class="bitem__meta"><time datetime={p.date}>{formatDate(p.date)}</time> · {p.readTime}</p>
+          <h2><a href={`/blog/${p.slug}/`}>{p.title}</a></h2>
+          <p class="muted">{p.excerpt}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+</Base>
+<style>
+  .blist { display: grid; gap: var(--space-8) var(--space-6); padding-bottom: var(--section); }
+  .bitem__art { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: var(--space-4); }
+  .bitem__meta { font-size: var(--fs-xs); color: var(--c-ink-soft); margin-bottom: var(--space-2); }
+  .bitem h2 { font-size: var(--fs-xl); }
+  .bitem h2 a { text-decoration: none; }
+  @media (min-width: 900px) {
+    .blist { grid-template-columns: 1fr 1fr; }
+    .bitem--lead { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-8); align-items: center; }
+    .bitem--lead h2 { font-size: var(--fs-2xl); }
+  }
+</style>

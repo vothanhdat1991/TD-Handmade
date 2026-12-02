@@ -1,0 +1,295 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { provinces } from '../data/provinces';
+const cfg = JSON.stringify({ threshold: site.freeShipThreshold, fee: site.shippingFee, bank: site.bank, zalo: site.zalo, phone: site.phone });
+---
+<Base title="Thanh toán" noindex>
+  <section class="page-hero" style="padding-bottom: var(--space-6)">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li><a href="/gio-hang/">Giỏ hàng</a></li><li aria-current="page">Thanh toán</li></ol></nav>
+      <h1 data-title>Thanh toán</h1>
+    </div>
+  </section>
+
+  <section class="container co" data-checkout={cfg}>
+    <div class="co__empty" hidden data-empty>
+      <p class="lead">Giỏ hàng đang trống, chưa có gì để thanh toán.</p>
+      <a class="btn" href="/san-pham/">Khám phá sản phẩm <Icon name="arrow" /></a>
+    </div>
+
+    <form class="co__form" novalidate data-form>
+      <fieldset>
+        <legend><span>1</span> Thông tin nhận hàng</legend>
+        <div class="form-grid form-grid--2">
+          <div class="field">
+            <label for="name">Họ và tên <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="name" name="name" autocomplete="name" required aria-describedby="name-err" />
+            <span class="field-error" id="name-err"></span>
+          </div>
+          <div class="field">
+            <label for="phone">Số điện thoại <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="phone-hint phone-err" />
+            <span class="field-hint" id="phone-hint">Xưởng gọi xác nhận đơn và gửi mẫu khắc qua Zalo số này.</span>
+            <span class="field-error" id="phone-err"></span>
+          </div>
+          <div class="field span-2">
+            <label for="email">Email <span class="muted">(không bắt buộc)</span></label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-err" />
+            <span class="field-error" id="email-err"></span>
+          </div>
+          <div class="field">
+            <label for="province">Tỉnh / Thành phố <span class="req" aria-hidden="true">*</span></label>
+            <select class="select" id="province" name="province" required aria-describedby="province-err">
+              <option value="">Chọn tỉnh / thành phố</option>
+              {provinces.map((p) => <option>{p}</option>)}
+            </select>
+            <span class="field-error" id="province-err"></span>
+          </div>
+          <div class="field">
+            <label for="ward">Phường / Xã <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="ward" name="ward" autocomplete="address-level3" required aria-describedby="ward-err" />
+            <span class="field-error" id="ward-err"></span>
+          </div>
+          <div class="field span-2">
+            <label for="address">Số nhà, tên đường <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="address" name="address" autocomplete="street-address" required aria-describedby="address-err" />
+            <span class="field-error" id="address-err"></span>
+          </div>
+          <div class="field span-2">
+            <label for="note">Ghi chú cho xưởng</label>
+            <textarea class="textarea" id="note" name="note" rows="3" placeholder="Ví dụ: giao giờ hành chính, gói quà kèm thiệp..."></textarea>
+          </div>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>2</span> Phương thức thanh toán</legend>
+        <div class="pay">
+          <label class="pay__opt">
+            <input type="radio" name="payment" value="cod" checked />
+            <span class="pay__box">
+              <Icon name="truck" size={24} />
+              <span><strong>Thanh toán khi nhận hàng (COD)</strong><small>Kiểm tra hàng rồi mới trả tiền cho shipper.</small></span>
+            </span>
+          </label>
+          <label class="pay__opt">
+            <input type="radio" name="payment" value="bank" />
+            <span class="pay__box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h18L12 4 3 10ZM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>
+              <span><strong>Chuyển khoản ngân hàng</strong><small>Quét mã VietQR, số tiền và nội dung được điền sẵn.</small></span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="notice notice--error" role="alert" hidden data-form-error></div>
+      <button type="submit" class="btn btn--accent btn--block co__submit" data-submit>
+        <span data-submit-label>Đặt hàng</span>
+      </button>
+      <p class="field-hint co__terms">Bằng việc đặt hàng, bạn đồng ý với <a href="/chinh-sach/doi-tra/">chính sách đổi trả</a> và <a href="/chinh-sach/bao-mat/">chính sách bảo mật</a> của TD Handmade.</p>
+    </form>
+
+    <aside class="co__summary" data-summary>
+      <h2>Đơn hàng của bạn</h2>
+      <ul class="co__items" data-items></ul>
+      <dl>
+        <div><dt>Tạm tính</dt><dd data-sub></dd></div>
+        <div><dt>Phí giao hàng</dt><dd data-ship></dd></div>
+        <div class="co__total"><dt>Tổng cộng</dt><dd data-total></dd></div>
+      </dl>
+      <ul class="co__trust">
+        <li><Icon name="shield" size={18} /> Thông tin của bạn được bảo mật</li>
+        <li><Icon name="phone" size={18} /> Xưởng gọi xác nhận trước khi làm</li>
+      </ul>
+    </aside>
+
+    <div class="done" hidden data-done tabindex="-1">
+      <div class="done__icon"><Icon name="check" size={36} /></div>
+      <h2>Cảm ơn bạn đã đặt hàng!</h2>
+      <p class="lead">Mã đơn hàng: <strong data-order-id></strong>. Xưởng sẽ gọi điện hoặc nhắn Zalo xác nhận trong vòng 2 giờ làm việc.</p>
+      <div class="bankbox" hidden data-bankbox>
+        <img data-qr alt="Mã VietQR chuyển khoản cho đơn hàng" width="300" height="300" />
+        <div>
+          <h3>Thông tin chuyển khoản</h3>
+          <dl class="bankbox__dl">
+            <div><dt>Ngân hàng</dt><dd>{site.bank.bankName}</dd></div>
+            <div><dt>Số tài khoản</dt><dd><span data-copyable>{site.bank.accountNo}</span> <button type="button" class="copy" data-copy={site.bank.accountNo} aria-label="Sao chép số tài khoản"><Icon name="copy" size={16} /></button></dd></div>
+            <div><dt>Chủ tài khoản</dt><dd>{site.bank.accountName}</dd></div>
+            <div><dt>Số tiền</dt><dd><strong data-amount></strong></dd></div>
+            <div><dt>Nội dung</dt><dd><strong data-memo></strong> <button type="button" class="copy" data-copy-memo aria-label="Sao chép nội dung chuyển khoản"><Icon name="copy" size={16} /></button></dd></div>
+          </dl>
+          <p class="field-hint">Vui lòng giữ đúng nội dung chuyển khoản để xưởng đối soát nhanh nhất.</p>
+        </div>
+      </div>
+      <div class="done__actions">
+        <a class="btn" href="/san-pham/">Tiếp tục mua sắm</a>
+        <a class="btn btn--ghost" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" /> Nhắn Zalo cho xưởng</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { getCart, totals, fmt, thumb, esc, clearCart } from '../scripts/cart';
+  const root = document.querySelector<HTMLElement>('[data-checkout]')!;
+  const cfg = JSON.parse(root.dataset.checkout!);
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const items = getCart();
+
+  if (!items.length) {
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = false;
+    form.hidden = true;
+    root.querySelector<HTMLElement>('[data-summary]')!.hidden = true;
+  }
+
+  const t = totals(items, cfg.threshold, cfg.fee);
+  root.querySelector('[data-items]')!.innerHTML = items.map((i) => `
+    <li><span class="co__thumb">${thumb(i)}<b>${i.qty}</b></span>
+      <span class="co__name">${esc(i.name)}${i.option ? `<small>${esc(i.option)}</small>` : ''}${i.engraving ? `<small>Khắc: “${esc(i.engraving)}”</small>` : ''}</span>
+      <span>${fmt(i.price * i.qty)}</span></li>`).join('');
+  root.querySelector('[data-sub]')!.textContent = fmt(t.subtotal);
+  root.querySelector('[data-ship]')!.textContent = t.shipping ? fmt(t.shipping) : 'Miễn phí';
+  root.querySelector('[data-total]')!.textContent = fmt(t.total);
+
+  // Validate
+  const rules: Record<string, (v: string) => string> = {
+    name: (v) => (v.trim().length < 2 ? 'Vui lòng nhập họ và tên.' : ''),
+    phone: (v) => (/^(0|\+84)(3|5|7|8|9)\d{8}$/.test(v.replace(/[\s.-]/g, '')) ? '' : 'Số điện thoại chưa đúng, ví dụ 0912 345 678.'),
+    email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Email chưa đúng định dạng.'),
+    province: (v) => (v ? '' : 'Vui lòng chọn tỉnh / thành phố.'),
+    ward: (v) => (v.trim() ? '' : 'Vui lòng nhập phường / xã.'),
+    address: (v) => (v.trim().length < 4 ? 'Vui lòng nhập số nhà, tên đường.' : ''),
+  };
+  function check(name: string) {
+    const el = form.elements.namedItem(name) as HTMLInputElement;
+    const msg = rules[name](el.value);
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    document.getElementById(`${name}-err`)!.textContent = msg;
+    return !msg;
+  }
+  Object.keys(rules).forEach((n) => {
+    const el = form.elements.namedItem(n) as HTMLInputElement;
+    el.addEventListener('blur', () => el.value && check(n));
+    el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(n));
+  });
+
+  const errBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const label = form.querySelector<HTMLElement>('[data-submit-label]')!;
+  const payLabel = () => ((form.elements.namedItem('payment') as RadioNodeList).value === 'bank' ? 'Đặt hàng và nhận mã chuyển khoản' : 'Đặt hàng · thanh toán khi nhận');
+  label.textContent = payLabel();
+  form.querySelectorAll('input[name="payment"]').forEach((r) => r.addEventListener('change', () => (label.textContent = payLabel())));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.hidden = true;
+    const bad = Object.keys(rules).filter((n) => !check(n));
+    if (bad.length) { (form.elements.namedItem(bad[0]) as HTMLElement).focus(); return; }
+    const fd = new FormData(form);
+    const payload = {
+      customer: Object.fromEntries(['name', 'phone', 'email', 'province', 'ward', 'address', 'note'].map((k) => [k, String(fd.get(k) || '').trim()])),
+      payment: fd.get('payment'),
+      website: fd.get('website'),
+      items: getCart().map((i) => ({ slug: i.slug, qty: i.qty, engraving: i.engraving || '', option: i.option || '' })),
+    };
+    submit.disabled = true; submit.setAttribute('aria-busy', 'true'); label.textContent = 'Đang gửi đơn hàng...';
+    try {
+      let res: { ok: boolean; orderId?: string; total?: number; error?: string };
+      try {
+        const r = await fetch('/api/order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        res = await r.json();
+      } catch (err) {
+        // Chạy thử trên máy (npm run dev) không có PHP: giả lập đơn thành công
+        if (['localhost', '127.0.0.1'].includes(location.hostname)) res = { ok: true, orderId: 'TDH' + Date.now().toString().slice(-6), total: t.total };
+        else throw err;
+      }
+      if (!res.ok) throw new Error(res.error || 'Không gửi được đơn hàng.');
+      showDone(res.orderId!, res.total ?? t.total, payload.payment === 'bank');
+    } catch (err) {
+      errBox.innerHTML = `${esc((err as Error).message || 'Có lỗi xảy ra.')} Vui lòng thử lại, hoặc gọi <a href="tel:${esc(cfg.phone)}">${esc(cfg.phone)}</a> / nhắn <a href="${esc(cfg.zalo)}" target="_blank" rel="noopener">Zalo</a> để đặt hàng.`;
+      errBox.hidden = false;
+      submit.disabled = false; submit.removeAttribute('aria-busy'); label.textContent = payLabel();
+    }
+  });
+
+  function showDone(id: string, total: number, bank: boolean) {
+    clearCart();
+    form.hidden = true;
+    root.querySelector<HTMLElement>('[data-summary]')!.hidden = true;
+    document.querySelector('[data-title]')!.textContent = 'Đặt hàng thành công';
+    const done = root.querySelector<HTMLElement>('[data-done]')!;
+    done.hidden = false;
+    done.querySelector('[data-order-id]')!.textContent = id;
+    if (bank) {
+      const b = cfg.bank;
+      const qr = `https://img.vietqr.io/image/${encodeURIComponent(b.bankId)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(id)}&accountName=${encodeURIComponent(b.accountName)}`;
+      done.querySelector<HTMLImageElement>('[data-qr]')!.src = qr;
+      done.querySelector('[data-amount]')!.textContent = fmt(total);
+      done.querySelector('[data-memo]')!.textContent = id;
+      done.querySelector<HTMLElement>('[data-copy-memo]')!.dataset.copy = id;
+      done.querySelector<HTMLElement>('[data-bankbox]')!.hidden = false;
+    }
+    done.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+    if (!b) return;
+    navigator.clipboard?.writeText(b.dataset.copy!).then(() => window.dispatchEvent(new CustomEvent('toast', { detail: 'Đã sao chép' })));
+  });
+</script>
+
+<style>
+  .co { display: grid; gap: var(--space-7); padding-bottom: var(--section); align-items: start; }
+  .co__empty { grid-column: 1 / -1; }
+  .co fieldset { border: 0; padding: 0; margin: 0 0 var(--space-7); }
+  .co legend { display: flex; align-items: center; gap: var(--space-3); font-family: var(--f-display); font-size: var(--fs-xl); margin-bottom: var(--space-5); padding: 0; }
+  .co legend span { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-ink); color: var(--c-bg); font-family: var(--f-body); font-size: var(--fs-sm); font-weight: 600; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .pay { display: grid; gap: var(--space-3); }
+  .pay__opt input { position: absolute; opacity: 0; }
+  .pay__box { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-5); border: 1.5px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); cursor: pointer; transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+  .pay__box > :global(svg) { color: var(--c-accent); flex: none; }
+  .pay__box span { display: grid; }
+  .pay__box small { color: var(--c-ink-soft); font-size: var(--fs-xs); }
+  .pay__opt input:checked + .pay__box { border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); }
+  .pay__opt input:focus-visible + .pay__box { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .co__submit { min-height: 56px; font-size: var(--fs-base); margin-top: var(--space-4); }
+  .co__terms { margin-top: var(--space-3); text-align: center; }
+  [data-form-error] { margin-top: var(--space-4); }
+
+  .co__summary { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: var(--space-6); position: sticky; top: 100px; }
+  .co__summary h2 { font-size: var(--fs-xl); }
+  .co__items { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-4); }
+  .co__items :global(li) { display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-4); align-items: center; font-size: var(--fs-sm); }
+  .co__items :global(.co__thumb) { position: relative; }
+  .co__items :global(.co__thumb img), .co__items :global(.thumb-swatch) { width: 64px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; font-size: 1.4rem; }
+  .co__items :global(.co__thumb b) { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--c-ink-soft); color: #fff; font-size: 12px; display: grid; place-items: center; }
+  .co__items :global(.co__name) { display: grid; font-weight: 500; }
+  .co__items :global(small) { color: var(--c-ink-soft); font-size: var(--fs-xs); font-weight: 400; }
+  .co__summary dl { margin: 0; display: grid; gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--c-line); }
+  .co__summary dl div { display: flex; justify-content: space-between; }
+  .co__summary dd { margin: 0; font-weight: 600; }
+  .co__total { padding-top: var(--space-3); border-top: 1px solid var(--c-line); font-size: var(--fs-lg); }
+  .co__trust { list-style: none; padding: 0; margin: var(--space-5) 0 0; display: grid; gap: var(--space-2); font-size: var(--fs-xs); color: var(--c-ink-soft); }
+  .co__trust li { display: flex; gap: var(--space-2); align-items: center; }
+
+  .done { grid-column: 1 / -1; max-width: 820px; margin-inline: auto; text-align: center; outline: none; }
+  .done__icon { width: 80px; height: 80px; margin: 0 auto var(--space-5); border-radius: 50%; display: grid; place-items: center; background: #E7EFE4; color: var(--c-success); }
+  .done .lead { margin-inline: auto; }
+  .bankbox { display: grid; gap: var(--space-6); text-align: left; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: var(--space-6); margin-block: var(--space-6); align-items: center; }
+  .bankbox img { width: 100%; max-width: 300px; height: auto; margin-inline: auto; border-radius: var(--radius); background: #fff; }
+  .bankbox__dl { margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+  .bankbox__dl div { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-3); align-items: center; }
+  .bankbox__dl dt { color: var(--c-ink-soft); font-size: var(--fs-sm); }
+  .bankbox__dl dd { margin: 0; display: flex; align-items: center; gap: var(--space-2); }
+  .copy { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-bg); cursor: pointer; }
+  .copy:hover { background: var(--c-sand); }
+  .done__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; margin-top: var(--space-6); }
+  @media (min-width: 700px) { .bankbox { grid-template-columns: 300px 1fr; } }
+  @media (min-width: 1000px) { .co { grid-template-columns: 1.4fr 1fr; gap: var(--space-9); } }
+</style>

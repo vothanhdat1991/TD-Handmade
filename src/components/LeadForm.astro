@@ -1,0 +1,101 @@
+---
+// Form liên hệ dùng chung: gửi tới /api/contact.php
+import Icon from './Icon.astro';
+export interface FieldDef {
+  name: string;          // nhãn hiển thị, cũng là tên field trong email
+  type?: 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'number' | 'date';
+  required?: boolean;
+  options?: string[];
+  hint?: string;
+  full?: boolean;
+  autocomplete?: string;
+}
+interface Props { type: 'contact' | 'custom' | 'b2b'; fields: FieldDef[]; submit?: string; success?: string }
+const { type, fields, submit = 'Gửi yêu cầu', success = 'Cảm ơn bạn! Xưởng sẽ liên hệ lại trong vòng 24 giờ.' } = Astro.props;
+const fid = (i: number) => `${type}-f${i}`;
+---
+<form class="lead-form" data-lead-form={type} data-success={success} novalidate>
+  <div class="form-grid form-grid--2">
+    {fields.map((f, i) => (
+      <div class:list={['field', { 'span-2': f.full || f.type === 'textarea' }]}>
+        <label for={fid(i)}>{f.name} {f.required && <span class="req" aria-hidden="true">*</span>}</label>
+        {f.type === 'textarea' ? (
+          <textarea class="textarea" id={fid(i)} name={f.name} required={f.required} rows="5" aria-describedby={`${fid(i)}-e${f.hint ? ` ${fid(i)}-h` : ''}`} />
+        ) : f.type === 'select' ? (
+          <select class="select" id={fid(i)} name={f.name} required={f.required} aria-describedby={`${fid(i)}-e`}>
+            <option value="">Chọn...</option>
+            {f.options?.map((o) => <option>{o}</option>)}
+          </select>
+        ) : (
+          <input class="input" id={fid(i)} name={f.name} type={f.type ?? 'text'} required={f.required} autocomplete={f.autocomplete} inputmode={f.type === 'tel' ? 'tel' : undefined} aria-describedby={`${fid(i)}-e${f.hint ? ` ${fid(i)}-h` : ''}`} />
+        )}
+        {f.hint && <span class="field-hint" id={`${fid(i)}-h`}>{f.hint}</span>}
+        <span class="field-error" id={`${fid(i)}-e`}></span>
+      </div>
+    ))}
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="notice notice--error" role="alert" hidden data-err></div>
+  <button class="btn btn--accent" type="submit" data-btn><span data-label>{submit}</span> <Icon name="arrow" /></button>
+  <div class="notice notice--success lead-form__ok" role="status" hidden data-ok tabindex="-1"></div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const ok = form.querySelector<HTMLElement>('[data-ok]')!;
+    const btn = form.querySelector<HTMLButtonElement>('[data-btn]')!;
+    const label = form.querySelector<HTMLElement>('[data-label]')!;
+    const original = label.textContent;
+    const controls = Array.from(form.querySelectorAll<HTMLInputElement>('input:not([name="website"]), select, textarea'));
+    const validate = (el: HTMLInputElement) => {
+      let msg = '';
+      const v = el.value.trim();
+      if (el.required && !v) msg = 'Vui lòng điền thông tin này.';
+      else if (v && el.type === 'tel' && !/^(0|\+84)\d{9,10}$/.test(v.replace(/[\s.-]/g, ''))) msg = 'Số điện thoại chưa đúng.';
+      else if (v && el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Email chưa đúng định dạng.';
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      const e = document.getElementById(el.id + '-e');
+      if (e) e.textContent = msg;
+      return !msg;
+    };
+    controls.forEach((el) => {
+      el.addEventListener('blur', () => el.value && validate(el));
+      el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && validate(el));
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const bad = controls.filter((el) => !validate(el));
+      if (bad.length) { bad[0].focus(); return; }
+      const fields: Record<string, string> = {};
+      controls.forEach((el) => { if (el.value.trim()) fields[el.name] = el.value.trim(); });
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); label.textContent = 'Đang gửi...';
+      try {
+        let res: { ok: boolean; error?: string };
+        try {
+          const r = await fetch('/api/contact.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: form.dataset.leadForm, fields, website: (form.elements.namedItem('website') as HTMLInputElement).value }) });
+          res = await r.json();
+        } catch (x) {
+          if (['localhost', '127.0.0.1'].includes(location.hostname)) res = { ok: true }; else throw x;
+        }
+        if (!res.ok) throw new Error(res.error);
+        form.querySelectorAll<HTMLElement>('.form-grid, [data-btn]').forEach((n) => (n.hidden = true));
+        ok.textContent = form.dataset.success!;
+        ok.hidden = false;
+        ok.focus();
+      } catch (x) {
+        err.textContent = ((x as Error).message || 'Không gửi được.') + ' Vui lòng thử lại hoặc nhắn Zalo cho xưởng.';
+        err.hidden = false;
+        btn.disabled = false; btn.removeAttribute('aria-busy'); label.textContent = original;
+      }
+    });
+  });
+</script>
+
+<style>
+  .lead-form { display: grid; gap: var(--space-4); }
+  .lead-form .btn { justify-self: start; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .lead-form__ok { font-size: var(--fs-base); outline: none; }
+</style>

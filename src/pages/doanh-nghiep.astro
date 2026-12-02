@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { products } from '../data/products';
+const picks = ['lich-go-2027', 'hop-qua-go-an-tam', 'bo-lot-ly-go-bon-mua', 'moc-khoa-go-khac-ten'].map((s) => products.find((p) => p.slug === s)!).filter(Boolean);
+const benefits = [
+  ['pen', 'Thiết kế miễn phí', 'Dựng mẫu 3D và bản in thử logo trước khi sản xuất.'],
+  ['building', 'Năng lực lớn', 'Sản xuất đến 3.000 sản phẩm mỗi tháng, đồng đều chất lượng.'],
+  ['gift', 'Đóng gói cao cấp', 'Hộp quà, túi giấy, thiệp in logo đồng bộ nhận diện.'],
+  ['shield', 'Hóa đơn VAT', 'Hợp đồng rõ ràng, xuất hóa đơn đầy đủ, giao đúng hẹn.'],
+];
+---
+<Base title="Quà tặng doanh nghiệp" description="Quà tặng doanh nghiệp bằng gỗ khắc logo: quà Tết, tri ân khách hàng, quà sự kiện. Thiết kế miễn phí, báo giá trong 24 giờ, xuất hóa đơn VAT.">
+  <section class="bhero section--dark">
+    <div class="container bhero__inner">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Doanh nghiệp</li></ol></nav>
+      <p class="eyebrow">Khách hàng doanh nghiệp</p>
+      <h1>Món quà gỗ mang tên thương hiệu của bạn, ở lại trên bàn đối tác cả năm.</h1>
+      <p class="lead">Quà Tết, tri ân khách hàng, hội nghị, welcome kit cho nhân viên. TD Handmade đồng hành từ ý tưởng đến tận tay người nhận.</p>
+      <a class="btn btn--light" href="#bao-gia">Nhận báo giá trong 24 giờ <Icon name="arrow" /></a>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="benefits">
+        {benefits.map(([i, t, d]) => <div class="reveal"><Icon name={i} size={28} /><h2>{t}</h2><p>{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Được đặt nhiều</p><h2>Gợi ý quà tặng doanh nghiệp</h2></div></div>
+      <div class="grid-products grid-products--4">{picks.map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+  <section class="section" id="bao-gia">
+    <div class="container b2bform">
+      <div>
+        <p class="eyebrow">Yêu cầu báo giá</p>
+        <h2>Cho chúng tôi biết nhu cầu của bạn</h2>
+        <p class="lead">Ưu đãi theo số lượng: giảm 10% từ 50 sản phẩm, 15% từ 200 sản phẩm. Khắc logo miễn phí từ 30 sản phẩm.</p>
+      </div>
+      <div class="b2bform__card">
+        <LeadForm type="b2b" submit="Gửi yêu cầu báo giá" success="Cảm ơn quý công ty! Bộ phận doanh nghiệp sẽ gửi báo giá và mẫu thiết kế trong vòng 24 giờ." fields={[
+          { name: 'Họ và tên', required: true, autocomplete: 'name' },
+          { name: 'Số điện thoại', type: 'tel', required: true, autocomplete: 'tel' },
+          { name: 'Công ty', required: true, autocomplete: 'organization' },
+          { name: 'Email', type: 'email', required: true, autocomplete: 'email' },
+          { name: 'Số lượng dự kiến', type: 'select', required: true, options: ['30 – 50', '50 – 200', '200 – 500', 'Trên 500'] },
+          { name: 'Thời gian cần hàng', type: 'date' },
+          { name: 'Sản phẩm quan tâm và yêu cầu khác', type: 'textarea' },
+        ]} />
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .bhero { padding-block: clamp(3rem, 2rem + 5vw, 7rem); }
+  .bhero .breadcrumbs { color: #CDBFAB; }
+  .bhero h1 { max-width: 22ch; color: #FFF8EE; }
+  .bhero .lead { margin-bottom: var(--space-6); }
+  .benefits { display: grid; gap: var(--space-6); }
+  .benefits > div { padding-top: var(--space-5); border-top: 1px solid var(--c-line); }
+  .benefits :global(svg) { color: var(--c-accent); }
+  .benefits h2 { font-size: var(--fs-xl); margin: var(--space-4) 0 var(--space-2); }
+  .benefits p { color: var(--c-ink-soft); margin: 0; }
+  @media (min-width: 800px) { .benefits { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .benefits { grid-template-columns: repeat(4, 1fr); } }
+  .b2bform { display: grid; gap: var(--space-7); }
+  .b2bform__card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 3rem); }
+  @media (min-width: 1000px) { .b2bform { grid-template-columns: 1fr 1.4fr; gap: var(--space-9); } }
+</style>

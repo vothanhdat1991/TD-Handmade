@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<Base title="Giỏ hàng" noindex>
+  <section class="page-hero" style="padding-bottom: var(--space-6)">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Giỏ hàng</li></ol></nav>
+      <h1>Giỏ hàng</h1>
+    </div>
+  </section>
+  <section class="container cart" data-cart-page data-threshold={site.freeShipThreshold} data-fee={site.shippingFee}>
+    <div class="cart__list">
+      <ul class="cart__items" data-items></ul>
+      <div class="cart__empty" hidden data-empty>
+        <p class="lead">Giỏ hàng của bạn đang trống.</p>
+        <a class="btn" href="/san-pham/">Tiếp tục mua sắm <Icon name="arrow" /></a>
+      </div>
+    </div>
+    <aside class="summary" data-summary>
+      <h2>Tóm tắt đơn hàng</h2>
+      <dl>
+        <div><dt>Tạm tính</dt><dd data-sub></dd></div>
+        <div><dt>Phí giao hàng</dt><dd data-ship></dd></div>
+        <div class="summary__total"><dt>Tổng cộng</dt><dd data-total></dd></div>
+      </dl>
+      <p class="field-hint" data-ship-hint></p>
+      <a class="btn btn--accent btn--block" href="/thanh-toan/">Tiến hành thanh toán <Icon name="arrow" /></a>
+      <a class="link-arrow" href="/san-pham/"><Icon name="arrow-left" /> Tiếp tục mua sắm</a>
+    </aside>
+  </section>
+</Base>
+<script>
+  import { getCart, setQty, removeItem, totals, fmt, thumb, esc } from '../scripts/cart';
+  const root = document.querySelector<HTMLElement>('[data-cart-page]')!;
+  const th = +root.dataset.threshold!, fee = +root.dataset.fee!;
+  const list = root.querySelector<HTMLElement>('[data-items]')!;
+  function render() {
+    const items = getCart();
+    const t = totals(items, th, fee);
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = items.length > 0;
+    root.querySelector<HTMLElement>('[data-summary]')!.hidden = items.length === 0;
+    list.innerHTML = items.map((i) => `
+      <li class="ci ci--lg">
+        <a class="ci__thumb" href="/san-pham/${esc(i.slug)}/" tabindex="-1" aria-hidden="true">${thumb(i)}</a>
+        <div class="ci__body">
+          <a class="ci__name" href="/san-pham/${esc(i.slug)}/">${esc(i.name)}</a>
+          <span class="ci__meta">${fmt(i.price)}</span>
+          ${i.option ? `<span class="ci__meta">${esc(i.option)}</span>` : ''}
+          ${i.engraving ? `<span class="ci__meta">Khắc: “${esc(i.engraving)}”</span>` : ''}
+          <div class="ci__row">
+            <div class="qty" role="group" aria-label="Số lượng ${esc(i.name)}">
+              <button type="button" data-dec="${esc(i.key)}" aria-label="Giảm số lượng">−</button>
+              <span>${i.qty}</span>
+              <button type="button" data-inc="${esc(i.key)}" aria-label="Tăng số lượng">+</button>
+            </div>
+            <span class="ci__price">${fmt(i.price * i.qty)}</span>
+          </div>
+        </div>
+        <button class="ci__remove" type="button" data-remove="${esc(i.key)}" aria-label="Xóa ${esc(i.name)}">Xóa</button>
+      </li>`).join('');
+    root.querySelector('[data-sub]')!.textContent = fmt(t.subtotal);
+    root.querySelector('[data-ship]')!.textContent = t.shipping ? fmt(t.shipping) : 'Miễn phí';
+    root.querySelector('[data-total]')!.textContent = fmt(t.total);
+    root.querySelector('[data-ship-hint]')!.textContent = t.subtotal < th ? `Mua thêm ${fmt(th - t.subtotal)} để được miễn phí giao hàng.` : 'Bạn được miễn phí giao hàng.';
+  }
+  list.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    const k = b.dataset.inc || b.dataset.dec || b.dataset.remove;
+    const it = getCart().find((i) => i.key === k);
+    if (!it) return;
+    if (b.dataset.inc) setQty(it.key, it.qty + 1);
+    if (b.dataset.dec) setQty(it.key, it.qty - 1);
+    if (b.dataset.remove) removeItem(it.key);
+  });
+  window.addEventListener('cart:change', render);
+  render();
+</script>
+<style>
+  .cart { display: grid; gap: var(--space-7); padding-bottom: var(--section); align-items: start; }
+  .cart__items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
+  :global(.ci--lg) { grid-template-columns: 96px 1fr auto !important; }
+  :global(.ci--lg .ci__thumb img), :global(.ci--lg .thumb-swatch) { width: 96px !important; height: 120px !important; }
+  .summary { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: var(--space-6); display: grid; gap: var(--space-4); position: sticky; top: 100px; }
+  .summary h2 { font-size: var(--fs-xl); margin: 0; }
+  .summary dl { margin: 0; display: grid; gap: var(--space-3); }
+  .summary dl div { display: flex; justify-content: space-between; }
+  .summary dd { margin: 0; font-weight: 600; }
+  .summary__total { padding-top: var(--space-3); border-top: 1px solid var(--c-line); font-size: var(--fs-lg); }
+  .summary .field-hint { margin: 0; }
+  @media (min-width: 1000px) { .cart { grid-template-columns: 1.6fr 1fr; gap: var(--space-9); } }
+</style>

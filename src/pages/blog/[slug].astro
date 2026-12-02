@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import Icon from '../../components/Icon.astro';
+import { posts, formatDate, type Post } from '../../data/posts';
+import { site } from '../../data/site';
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Post };
+const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, author: { '@type': 'Organization', name: site.name }, description: p.excerpt };
+---
+<Base title={p.title} description={p.excerpt} jsonLd={jsonLd}>
+  <article>
+    <header class="container phead">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li><a href="/blog/">Nhật ký xưởng</a></li><li aria-current="page">Bài viết</li></ol></nav>
+      <p class="bmeta"><time datetime={p.date}>{formatDate(p.date)}</time> · {p.readTime}</p>
+      <h1>{p.title}</h1>
+      <p class="lead">{p.excerpt}</p>
+    </header>
+    <div class="container"><div class="pimg" aria-hidden="true"><ProductArt art={p.art} tone={p.tone} ratio="wide" /></div></div>
+    <div class="container"><div class="prose pbody" set:html={p.body} /></div>
+    <div class="container pfoot"><a class="link-arrow" href="/blog/"><Icon name="arrow-left" /> Tất cả bài viết</a></div>
+  </article>
+</Base>
+<style>
+  .phead { max-width: 820px; padding-block: var(--space-8) var(--space-6); }
+  .bmeta { font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .pimg { aspect-ratio: 16 / 8; border-radius: var(--radius-lg); overflow: hidden; max-width: 1100px; margin-inline: auto; }
+  .pbody { margin: var(--space-8) auto; font-size: var(--fs-lg); }
+  .pfoot { max-width: 70ch; padding-bottom: var(--section); }
+</style>

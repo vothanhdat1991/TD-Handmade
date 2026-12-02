@@ -1,0 +1,62 @@
+---
+import ProductArt from './ProductArt.astro';
+import { formatVND } from '../data/site';
+import { getCategory, type Product } from '../data/products';
+interface Props { product: Product; eager?: boolean }
+const { product: p, eager = false } = Astro.props;
+const cat = getCategory(p.category);
+const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
+---
+<article class="pcard" data-category={p.category} data-price={p.price} data-name={p.name.toLowerCase()}>
+  <a class="pcard__media" href={`/san-pham/${p.slug}/`} aria-label={p.name}>
+    {p.images?.length ? (
+      <img src={p.images[0]} alt={p.name} width="800" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    ) : (
+      <ProductArt art={p.art} tone={p.tone} label={p.name} />
+    )}
+    {(p.badge || off > 0) && (
+      <span class="pcard__badges">
+        {off > 0 && <span class="badge badge--sale">−{off}%</span>}
+        {p.badge && <span class="badge">{p.badge}</span>}
+      </span>
+    )}
+    <span class="pcard__quick" aria-hidden="true">Xem chi tiết</span>
+  </a>
+  <div class="pcard__body">
+    <p class="pcard__cat">{cat?.name}</p>
+    <h3 class="pcard__name"><a href={`/san-pham/${p.slug}/`}>{p.name}</a></h3>
+    <p class="pcard__price">
+      <span>{formatVND(p.price)}</span>
+      {p.compareAt && <s aria-label={`Giá gốc ${formatVND(p.compareAt)}`}>{formatVND(p.compareAt)}</s>}
+    </p>
+  </div>
+</article>
+
+<style is:global>
+  .pcard { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pcard__media {
+    position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden;
+    border-radius: var(--radius); background: var(--c-sand);
+  }
+  .pcard__media > img, .pcard__media > svg { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+  .pcard__media:hover > img, .pcard__media:hover > svg { transform: scale(1.045); }
+  .pcard__badges { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: var(--radius-pill);
+    background: var(--c-surface); color: var(--c-ink); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .badge--sale { background: var(--c-accent); color: #fff; }
+  .pcard__quick {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 0.75rem;
+    background: rgb(255 253 249 / 0.94); border-radius: var(--radius-pill); text-align: center;
+    font-size: var(--fs-sm); font-weight: 600; color: var(--c-ink);
+    opacity: 0; transform: translateY(8px); transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+  }
+  @media (hover: hover) { .pcard__media:hover .pcard__quick, .pcard__media:focus-visible .pcard__quick { opacity: 1; transform: none; } }
+  .pcard__body { display: grid; gap: 2px; }
+  .pcard__cat { margin: 0; font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-ink-soft); }
+  .pcard__name { font-size: 1.15rem; margin: 0; line-height: 1.3; }
+  .pcard__name a { text-decoration: none; }
+  .pcard__price { margin: 4px 0 0; display: flex; gap: var(--space-3); align-items: baseline; font-weight: 600; }
+  .pcard__price s { font-weight: 400; color: var(--c-ink-soft); font-size: var(--fs-sm); }
+</style>

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+---
+<Base title="Liên hệ" description="Liên hệ TD Handmade qua điện thoại, Zalo, email hoặc ghé thăm xưởng gỗ thủ công tại TP. Hồ Chí Minh.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Liên hệ</li></ol></nav>
+      <p class="eyebrow">Chúng tôi luôn lắng nghe</p>
+      <h1>Liên hệ với xưởng</h1>
+      <p class="lead">Hỏi về sản phẩm, đơn hàng hay một ý tưởng còn dang dở, cứ nhắn cho chúng tôi. Xưởng trả lời trong giờ làm việc, thường chỉ sau vài phút qua Zalo.</p>
+    </div>
+  </section>
+  <section class="container contact">
+    <div class="contact__cards">
+      <a class="ccard" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" size={24} /><span><strong>Chat Zalo</strong>Nhanh nhất, gửi ảnh mẫu dễ dàng</span></a>
+      <a class="ccard" href={site.phoneHref}><Icon name="phone" size={24} /><span><strong>{site.phone}</strong>{site.hours}</span></a>
+      <a class="ccard" href={`mailto:${site.email}`}><Icon name="mail" size={24} /><span><strong>{site.email}</strong>Phản hồi trong 24 giờ</span></a>
+      <div class="ccard"><Icon name="pin" size={24} /><span><strong>Xưởng TD Handmade</strong>{site.address}. Vui lòng hẹn trước khi ghé.</span></div>
+    </div>
+    <div class="contact__form">
+      <h2>Gửi lời nhắn</h2>
+      <LeadForm type="contact" submit="Gửi lời nhắn" fields={[
+        { name: 'Họ và tên', required: true, autocomplete: 'name' },
+        { name: 'Số điện thoại', type: 'tel', required: true, autocomplete: 'tel' },
+        { name: 'Email', type: 'email', full: true, autocomplete: 'email' },
+        { name: 'Nội dung', type: 'textarea', required: true },
+      ]} />
+    </div>
+  </section>
+</Base>
+<style>
+  .contact { display: grid; gap: var(--space-8); padding-bottom: var(--section); align-items: start; }
+  .contact__cards { display: grid; gap: var(--space-3); }
+  .ccard { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-4); padding: var(--space-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); text-decoration: none; transition: border-color var(--t-fast) var(--ease); }
+  a.ccard:hover { border-color: var(--c-ink-soft); color: var(--c-ink); }
+  .ccard :global(svg) { color: var(--c-accent); }
+  .ccard span { display: grid; font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .ccard strong { color: var(--c-ink); font-size: var(--fs-base); }
+  .contact__form { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 3rem); }
+  @media (min-width: 1000px) { .contact { grid-template-columns: 1fr 1.4fr; gap: var(--space-9); } }
+</style>

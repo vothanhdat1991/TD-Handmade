@@ -1,0 +1,282 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { products, getCategory, type Product } from '../../data/products';
+import { site, formatVND } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+const { product: p } = Astro.props as { product: Product };
+const cat = getCategory(p.category);
+const related = products.filter((x) => x.slug !== p.slug && (x.category === p.category || x.collections.some((c) => p.collections.includes(c)))).slice(0, 4);
+const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
+const views: Array<'portrait' | 'square' | 'wide'> = ['portrait', 'square', 'wide'];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: p.short,
+  brand: { '@type': 'Brand', name: site.name },
+  category: cat?.name,
+  material: p.material,
+  image: p.images?.map((i) => new URL(i, Astro.site).toString()),
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'VND',
+    price: p.price,
+    availability: 'https://schema.org/InStock',
+    url: new URL(`/san-pham/${p.slug}/`, Astro.site).toString(),
+  },
+};
+const cartData = JSON.stringify({ slug: p.slug, name: p.name, price: p.price, tone: p.tone, image: p.images?.[0] });
+---
+<Base title={p.name} description={p.short} image={p.images?.[0]} jsonLd={jsonLd}>
+  <section class="pd">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Trang chủ</a></li>
+          <li><a href="/san-pham/">Cửa hàng</a></li>
+          <li><a href={`/san-pham/?danh-muc=${p.category}`}>{cat?.name}</a></li>
+          <li aria-current="page">{p.name}</li>
+        </ol>
+      </nav>
+      <div class="pd__grid">
+        <div class="gallery" data-gallery>
+          <div class="gallery__main">
+            {p.images?.length
+              ? p.images.map((src, i) => <img src={src} alt={`${p.name}, ảnh ${i + 1}`} width="1000" height="1250" loading={i === 0 ? 'eager' : 'lazy'} data-slide={i} hidden={i !== 0} />)
+              : views.map((v, i) => <div class="gallery__slide" data-slide={i} hidden={i !== 0}><ProductArt art={p.art} tone={p.tone} ratio={v} label={`${p.name}, góc nhìn ${i + 1}`} /></div>)}
+            {off > 0 && <span class="badge badge--sale gallery__badge">−{off}%</span>}
+          </div>
+          <div class="gallery__thumbs" role="tablist" aria-label="Ảnh sản phẩm">
+            {(p.images?.length ? p.images : views).map((v, i) => (
+              <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Xem ảnh ${i + 1}`} data-thumb={i}>
+                {p.images?.length ? <img src={v} alt="" width="120" height="150" loading="lazy" /> : <ProductArt art={p.art} tone={p.tone} ratio={v as any} />}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="info">
+          <p class="info__cat">{cat?.name}</p>
+          <h1>{p.name}</h1>
+          <p class="info__price">
+            <strong>{formatVND(p.price)}</strong>
+            {p.compareAt && <s>{formatVND(p.compareAt)}</s>}
+          </p>
+          <p class="info__short">{p.short}</p>
+
+          <form class="buy" data-buy={cartData} novalidate>
+            {p.options && (
+              <fieldset class="opts">
+                <legend>{p.options.name}</legend>
+                <div class="opts__list">
+                  {p.options.values.map((v, i) => (
+                    <label class="opt"><input type="radio" name="option" value={v} checked={i === 0} /><span>{v}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {p.engravable && (
+              <div class="engr">
+                <label class="engr__toggle">
+                  <input type="checkbox" data-engrave-toggle />
+                  <span><Icon name="pen" size={18} /> Thêm khắc tên miễn phí</span>
+                </label>
+                <div class="field engr__field" hidden data-engrave-field>
+                  <label for="engraving">Nội dung khắc</label>
+                  <input id="engraving" name="engraving" class="input" maxlength="40" placeholder="Ví dụ: Gia đình Minh An · 2026" autocomplete="off" aria-describedby="engraving-hint engraving-error" />
+                  <span class="field-hint" id="engraving-hint">Tối đa 40 ký tự. Xưởng gửi bản xem trước qua Zalo để bạn duyệt.</span>
+                  <span class="field-error" id="engraving-error" role="alert"></span>
+                </div>
+              </div>
+            )}
+            <div class="buy__row">
+              <div class="qty qty--lg" role="group" aria-label="Số lượng">
+                <button type="button" data-q="-1" aria-label="Giảm số lượng">−</button>
+                <input type="number" name="qty" value="1" min="1" max="99" inputmode="numeric" aria-label="Số lượng" />
+                <button type="button" data-q="1" aria-label="Tăng số lượng">+</button>
+              </div>
+              <button type="submit" class="btn btn--accent buy__add" data-action="add"><Icon name="cart" /> Thêm vào giỏ</button>
+            </div>
+            <button type="submit" class="btn btn--block" data-action="buy">Mua ngay</button>
+          </form>
+
+          <ul class="perks">
+            <li><Icon name="truck" size={20} /><span><strong>{p.leadTime}</strong>Miễn phí giao hàng cho đơn từ {formatVND(site.freeShipThreshold)}</span></li>
+            <li><Icon name="shield" size={20} /><span><strong>Đổi trả trong 7 ngày</strong>Bảo hành 12 tháng cho lỗi kỹ thuật</span></li>
+            <li><Icon name="gift" size={20} /><span><strong>Đóng hộp quà miễn phí</strong>Kèm thiệp viết tay theo yêu cầu</span></li>
+          </ul>
+
+          <div class="acc">
+            <details open>
+              <summary>Mô tả sản phẩm <Icon name="plus" size={18} /></summary>
+              <div>{p.description.map((d) => <p>{d}</p>)}</div>
+            </details>
+            <details>
+              <summary>Thông số <Icon name="plus" size={18} /></summary>
+              <dl class="specs">
+                <div><dt>Chất liệu</dt><dd>{p.material}</dd></div>
+                <div><dt>Kích thước</dt><dd>{p.size}</dd></div>
+                <div><dt>Thời gian</dt><dd>{p.leadTime}</dd></div>
+                <div><dt>Hoàn thiện</dt><dd>Dầu gỗ gốc thực vật, an toàn</dd></div>
+              </dl>
+            </details>
+            <details>
+              <summary>Giao hàng & thanh toán <Icon name="plus" size={18} /></summary>
+              <div>
+                <p>Giao toàn quốc qua đơn vị vận chuyển uy tín, 1–2 ngày nội thành TP.HCM, 3–5 ngày các tỉnh. Thanh toán khi nhận hàng (COD) hoặc chuyển khoản ngân hàng.</p>
+                <p><a href="/chinh-sach/giao-hang/">Xem chính sách giao hàng</a></p>
+              </div>
+            </details>
+            <details>
+              <summary>Chăm sóc gỗ <Icon name="plus" size={18} /></summary>
+              <div><p>Lau bằng khăn mềm hơi ẩm, tránh nắng gắt và nước đọng. Dưỡng dầu gỗ 3–6 tháng một lần để giữ độ bóng tự nhiên.</p></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section section--sand">
+      <div class="container">
+        <div class="section-head"><div><p class="eyebrow">Có thể bạn thích</p><h2>Sản phẩm liên quan</h2></div></div>
+        <div class="grid-products grid-products--4">{related.map((r) => <ProductCard product={r} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <div class="sticky-buy" data-sticky-buy>
+    <div><strong>{p.name}</strong><span>{formatVND(p.price)}</span></div>
+    <button type="button" class="btn btn--accent" data-sticky-add>Thêm vào giỏ</button>
+  </div>
+</Base>
+
+<script>
+  import { addItem } from '../../scripts/cart';
+
+  // Gallery
+  const g = document.querySelector<HTMLElement>('[data-gallery]')!;
+  g.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((t) => t.addEventListener('click', () => {
+    const i = t.dataset.thumb;
+    g.querySelectorAll<HTMLElement>('[data-slide]').forEach((s) => (s.hidden = s.dataset.slide !== i));
+    g.querySelectorAll('[data-thumb]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+  }));
+
+  // Buy form
+  const form = document.querySelector<HTMLFormElement>('[data-buy]')!;
+  const data = JSON.parse(form.dataset.buy!);
+  const qty = form.querySelector<HTMLInputElement>('input[name="qty"]')!;
+  form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => {
+    qty.value = String(Math.min(99, Math.max(1, (+qty.value || 1) + +b.dataset.q!)));
+  }));
+  const toggle = form.querySelector<HTMLInputElement>('[data-engrave-toggle]');
+  const field = form.querySelector<HTMLElement>('[data-engrave-field]');
+  const engr = form.querySelector<HTMLInputElement>('#engraving');
+  const err = form.querySelector<HTMLElement>('#engraving-error');
+  toggle?.addEventListener('change', () => { field!.hidden = !toggle.checked; if (toggle.checked) engr!.focus(); });
+
+  function add(goCheckout: boolean) {
+    let engraving = '';
+    if (toggle?.checked) {
+      engraving = engr!.value.trim();
+      if (!engraving) {
+        err!.textContent = 'Vui lòng nhập nội dung khắc, hoặc bỏ chọn khắc tên.';
+        engr!.setAttribute('aria-invalid', 'true');
+        engr!.focus();
+        return;
+      }
+      err!.textContent = '';
+      engr!.removeAttribute('aria-invalid');
+    }
+    const option = form.querySelector<HTMLInputElement>('input[name="option"]:checked')?.value;
+    addItem({ ...data, engraving: engraving || undefined, option }, Math.max(1, Math.min(99, +qty.value || 1)));
+    if (goCheckout) { location.href = '/thanh-toan/'; return; }
+    window.dispatchEvent(new CustomEvent('toast', { detail: `Đã thêm “${data.name}” vào giỏ hàng` }));
+    window.dispatchEvent(new CustomEvent('cart:open'));
+  }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+    add(btn?.dataset.action === 'buy');
+  });
+
+  // Thanh mua hàng cố định trên mobile
+  const sticky = document.querySelector<HTMLElement>('[data-sticky-buy]')!;
+  const addBtn = form.querySelector<HTMLElement>('.buy__add')!;
+  new IntersectionObserver(([e]) => sticky.classList.toggle('is-on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(addBtn);
+  sticky.querySelector('[data-sticky-add]')!.addEventListener('click', () => {
+    if (!toggle?.checked) add(false);
+    else { addBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
+</script>
+
+<style>
+  .pd { padding-block: var(--space-6) var(--section); }
+  .pd__grid { display: grid; gap: var(--space-7); }
+  @media (min-width: 1000px) { .pd__grid { grid-template-columns: 1.15fr 1fr; gap: var(--space-9); align-items: start; } .gallery { position: sticky; top: 100px; } }
+
+  .gallery { display: grid; gap: var(--space-3); }
+  .gallery__main { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-lg); overflow: hidden; background: var(--c-sand); }
+  .gallery__main > img, .gallery__slide { width: 100%; height: 100%; object-fit: cover; }
+  .gallery__badge { position: absolute; top: 16px; left: 16px; }
+  .gallery__thumbs { display: flex; gap: var(--space-3); }
+  .gallery__thumbs button { width: 84px; aspect-ratio: 4 / 5; padding: 0; border: 2px solid transparent; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; background: var(--c-sand); transition: border-color var(--t-fast) var(--ease); }
+  .gallery__thumbs button[aria-selected='true'] { border-color: var(--c-ink); }
+  .gallery__thumbs img, .gallery__thumbs :global(svg) { width: 100%; height: 100%; object-fit: cover; }
+
+  .info__cat { font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-accent); font-weight: 600; margin-bottom: var(--space-3); }
+  .info h1 { font-size: var(--fs-2xl); margin-bottom: var(--space-3); }
+  .info__rating { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .stars { display: inline-flex; color: var(--c-accent); }
+  .stars :global(svg) { fill: currentColor; }
+  .info__price { display: flex; gap: var(--space-3); align-items: baseline; margin: var(--space-5) 0 var(--space-4); }
+  .info__price strong { font-size: 1.75rem; font-weight: 600; }
+  .info__price s { color: var(--c-ink-soft); }
+  .info__short { color: var(--c-ink-soft); font-size: var(--fs-lg); }
+
+  .buy { display: grid; gap: var(--space-4); padding-block: var(--space-6); border-block: 1px solid var(--c-line); margin-block: var(--space-6); }
+  .opts { border: 0; margin: 0; padding: 0; }
+  .opts legend { font-weight: 600; font-size: var(--fs-sm); margin-bottom: var(--space-3); padding: 0; }
+  .opts__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border: 1.5px solid var(--c-line); border-radius: var(--radius-pill); cursor: pointer; background: var(--c-surface); font-size: var(--fs-sm); }
+  .opt input:checked + span { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-bg); }
+  .opt input:focus-visible + span { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .engr__toggle { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-4); border: 1.5px dashed var(--c-gold); border-radius: var(--radius); cursor: pointer; background: rgb(201 162 122 / 0.1); }
+  .engr__toggle span { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--fs-sm); }
+  .engr__toggle input { width: 20px; height: 20px; accent-color: var(--c-accent); }
+  .engr__field { margin: var(--space-4) 0 0; }
+  .buy__row { display: flex; gap: var(--space-3); }
+  .buy__add { flex: 1; }
+  .qty--lg button { width: 44px; height: 46px; }
+
+  .perks { list-style: none; padding: 0; margin: 0 0 var(--space-6); display: grid; gap: var(--space-4); }
+  .perks li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .perks :global(svg) { color: var(--c-accent); margin-top: 2px; }
+  .perks strong { display: block; color: var(--c-ink); }
+
+  .acc details { border-bottom: 1px solid var(--c-line); }
+  .acc details:first-child { border-top: 1px solid var(--c-line); }
+  .acc summary { display: flex; justify-content: space-between; align-items: center; min-height: 60px; cursor: pointer; font-weight: 600; list-style: none; }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary :global(svg) { transition: transform var(--t) var(--ease); }
+  .acc details[open] summary :global(svg) { transform: rotate(45deg); }
+  .acc details > div, .acc .specs { padding-bottom: var(--space-5); color: var(--c-ink-soft); }
+  .specs { margin: 0; display: grid; gap: var(--space-2); }
+  .specs div { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4); }
+  .specs dt { color: var(--c-ink); font-weight: 500; }
+  .specs dd { margin: 0; }
+
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--gutter); background: var(--c-surface); border-top: 1px solid var(--c-line); box-shadow: 0 -10px 30px -20px rgb(43 31 22 / 0.5); transform: translateY(110%); transition: transform var(--t) var(--ease); }
+  .sticky-buy.is-on { transform: none; }
+  .sticky-buy div { display: grid; line-height: 1.3; font-size: var(--fs-sm); min-width: 0; }
+  .sticky-buy strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 1000px) { .sticky-buy { display: none; } }
+</style>

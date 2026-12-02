@@ -1,0 +1,92 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { categories } from '../data/products';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer__cta">
+      <div>
+        <p class="eyebrow">Đặt làm theo ý bạn</p>
+        <h2>Có ý tưởng riêng? Xưởng sẽ biến nó thành món đồ gỗ của riêng bạn.</h2>
+      </div>
+      <div class="footer__cta-actions">
+        <a class="btn btn--light" href="/dat-lam-rieng/">Gửi yêu cầu thiết kế</a>
+        <a class="btn btn--ghost footer__ghost" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" /> Chat Zalo</a>
+      </div>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo light />
+        <p>{site.tagline}. Mỗi sản phẩm được cắt, chà nhám và hoàn thiện bằng tay tại xưởng ở TP. Hồ Chí Minh.</p>
+        <div class="footer__social">
+          <a class="icon-btn" href={site.facebook} target="_blank" rel="noopener" aria-label="Facebook TD Handmade"><Icon name="facebook" /></a>
+          <a class="icon-btn" href={site.instagram} target="_blank" rel="noopener" aria-label="Instagram TD Handmade"><Icon name="instagram" /></a>
+          <a class="icon-btn" href={site.zalo} target="_blank" rel="noopener" aria-label="Zalo TD Handmade"><Icon name="chat" /></a>
+        </div>
+      </div>
+      <nav aria-label="Danh mục sản phẩm">
+        <h3>Sản phẩm</h3>
+        <ul>{categories.map((c) => <li><a href={`/san-pham/?danh-muc=${c.slug}`}>{c.name}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Hỗ trợ khách hàng">
+        <h3>Hỗ trợ</h3>
+        <ul>
+          <li><a href="/chinh-sach/huong-dan-mua-hang/">Hướng dẫn mua hàng</a></li>
+          <li><a href="/chinh-sach/giao-hang/">Chính sách giao hàng</a></li>
+          <li><a href="/chinh-sach/doi-tra/">Đổi trả & hoàn tiền</a></li>
+          <li><a href="/chinh-sach/bao-hanh/">Bảo hành & chăm sóc gỗ</a></li>
+          <li><a href="/chinh-sach/thanh-toan/">Thanh toán</a></li>
+          <li><a href="/chinh-sach/bao-mat/">Bảo mật thông tin</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Liên hệ</h3>
+        <ul class="footer__contact">
+          <li><Icon name="phone" size={18} /><a href={site.phoneHref}>{site.phone}</a></li>
+          <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="pin" size={18} /><span>{site.address}</span></li>
+          <li><Icon name="clock" size={18} /><span>{site.hours}</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© {year} {site.name}. Làm thủ công tại Việt Nam.</p>
+      <p><a href="/lien-he/">Liên hệ</a> · <a href="/gioi-thieu/">Về chúng tôi</a> · <a href="/doanh-nghiep/">Quà tặng doanh nghiệp</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--c-ink); color: #CDBFAB; padding-top: var(--section); font-size: var(--fs-sm); }
+  .footer a { color: #EFE5D6; text-decoration: none; }
+  .footer a:hover { color: var(--c-gold); }
+  .footer .btn, .footer .btn:hover { color: var(--_fg); }
+  .footer h3 { font-family: var(--f-body); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--c-gold); margin-bottom: var(--space-5); }
+  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+  .footer li a { display: inline-flex; min-height: 36px; align-items: center; }
+  .footer__cta { display: grid; gap: var(--space-6); padding-bottom: var(--space-8); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .footer__cta h2 { color: #FFF8EE; font-size: var(--fs-2xl); max-width: 22ch; margin: 0; }
+  .footer__cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .footer__ghost { --_fg: #FFF8EE; --_bd: rgb(255 255 255 / 0.4); }
+  .footer__ghost:hover { --_bg: #FFF8EE; --_fg: var(--c-ink); --_bd: #FFF8EE; color: var(--c-ink) !important; }
+  .footer__grid { display: grid; gap: var(--space-7); padding-block: var(--space-8); grid-template-columns: 1fr 1fr; }
+  .footer__brand { grid-column: 1 / -1; max-width: 36ch; }
+  .footer__brand p { margin-top: var(--space-5); }
+  .footer__social { display: flex; gap: var(--space-2); margin-left: -10px; }
+  .footer__social .icon-btn { color: #EFE5D6; }
+  .footer__social .icon-btn:hover { background: rgb(255 255 255 / 0.08); }
+  .footer__contact li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-3); align-items: center; min-height: 36px; }
+  .footer__contact :global(svg) { color: var(--c-gold); }
+  .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-6); border-top: 1px solid rgb(255 255 255 / 0.12); font-size: var(--fs-xs); }
+  .footer__bottom p { margin: 0; }
+  @media (min-width: 900px) {
+    .footer__cta { grid-template-columns: 1.4fr 1fr; align-items: end; }
+    .footer__cta-actions { justify-content: flex-end; }
+    .footer__grid { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; }
+    .footer__brand { grid-column: auto; }
+  }
+</style>

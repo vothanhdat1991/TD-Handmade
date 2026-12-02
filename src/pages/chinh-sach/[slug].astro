@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { policies } from '../../data/policies';
+export function getStaticPaths() {
+  return policies.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: (typeof policies)[number] };
+---
+<Base title={p.title}>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li>Chính sách</li><li aria-current="page">{p.title}</li></ol></nav>
+      <h1>{p.title}</h1>
+    </div>
+  </section>
+  <section class="container policy">
+    <nav class="policy__nav" aria-label="Các chính sách">
+      <ul>{policies.map((x) => <li><a href={`/chinh-sach/${x.slug}/`} aria-current={x.slug === p.slug ? 'page' : undefined}>{x.title}</a></li>)}</ul>
+    </nav>
+    <article class="prose" set:html={p.body} />
+  </section>
+</Base>
+<style>
+  .policy { display: grid; gap: var(--space-7); padding-bottom: var(--section); align-items: start; }
+  .policy__nav ul { list-style: none; margin: 0; padding: 0; display: grid; border-left: 1px solid var(--c-line); }
+  .policy__nav a { display: flex; align-items: center; min-height: 44px; padding-left: var(--space-4); margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; font-size: var(--fs-sm); color: var(--c-ink-soft); }
+  .policy__nav a[aria-current='page'] { border-color: var(--c-accent); color: var(--c-ink); font-weight: 600; }
+  @media (min-width: 900px) { .policy { grid-template-columns: 260px 1fr; gap: var(--space-9); } .policy__nav { position: sticky; top: 100px; } }
+</style>

@@ -1,0 +1,26 @@
+---
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+<a href="/" class:list={['logo', { 'logo--light': light }]} aria-label="TD Handmade, về trang chủ">
+  <svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.5" />
+    <circle cx="24" cy="24" r="11.5" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.35" />
+    <text x="24" y="29.5" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="16" font-weight="500" fill="currentColor">TD</text>
+  </svg>
+  <span class="logo__word">
+    <span class="logo__name">TD Handmade</span>
+    <span class="logo__sub">Xưởng gỗ thủ công</span>
+  </span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--c-ink); min-height: 44px; }
+  .logo:hover { color: var(--c-ink); }
+  .logo--light, .logo--light:hover { color: #F7EEDF; }
+  .logo__mark { width: 42px; height: 42px; flex: none; }
+  .logo__word { display: grid; line-height: 1.05; }
+  .logo__name { font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.01em; }
+  @media (max-width: 420px) { .logo__sub { display: none; } }
+  .logo__sub { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; margin-top: 3px; }
+</style>

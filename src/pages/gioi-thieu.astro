@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductArt from '../components/ProductArt.astro';
+import Icon from '../components/Icon.astro';
+const values = [
+  ['hand', 'Làm bằng tay', 'Máy móc giúp cắt nhanh hơn, nhưng mọi chi tiết hoàn thiện đều qua bàn tay người thợ.'],
+  ['leaf', 'Tôn trọng vật liệu', 'Gỗ có nguồn gốc rõ ràng, tận dụng gỗ vụn làm móc khóa và lót ly để không lãng phí.'],
+  ['sparkle', 'Tỉ mỉ đến từng mm', 'Mỗi sản phẩm được kiểm tra ba lần trước khi đóng hộp gửi đến bạn.'],
+];
+---
+<Base title="Câu chuyện TD Handmade" description="Câu chuyện của TD Handmade: xưởng gỗ thủ công nhỏ tại TP. Hồ Chí Minh, làm đồ decor bằng tay với sự tôn trọng vật liệu và người dùng.">
+  <section class="page-hero">
+    <div class="container about-hero">
+      <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li aria-current="page">Câu chuyện</li></ol></nav>
+        <p class="eyebrow">Về chúng tôi</p>
+        <h1>Bắt đầu từ một góc xưởng nhỏ và tình yêu với mùi gỗ mới.</h1>
+      </div>
+      <p class="lead">TD Handmade ra đời từ mong muốn đơn giản: làm ra những món đồ gỗ đẹp, bền, có hồn, để mỗi ngôi nhà Việt thêm một chút ấm áp.</p>
+    </div>
+  </section>
+  <section class="container">
+    <div class="about-img reveal" aria-hidden="true"><ProductArt art="shelf" tone="teak" ratio="wide" /></div>
+  </section>
+  <section class="section">
+    <div class="container story prose">
+      <h2>Chúng tôi là ai</h2>
+      <p>Chúng tôi là một nhóm thợ mộc, nhà thiết kế và những người yêu đồ thủ công. Mỗi ngày, xưởng nhỏ ở TP. Hồ Chí Minh cắt, tiện, khắc và chà nhám hàng trăm món đồ gỗ, từ chiếc móc khóa nhỏ đến bức tranh treo cả mảng tường.</p>
+      <h2>Vì sao là đồ thủ công</h2>
+      <p>Đồ sản xuất hàng loạt giống hệt nhau. Đồ thủ công thì không. Vân gỗ, độ bóng của lớp dầu, nét khắc sâu hay nông đều khiến mỗi sản phẩm là duy nhất. Chúng tôi tin những khác biệt nhỏ ấy làm nên giá trị của món đồ bạn giữ lâu dài.</p>
+      <h2>Lời hứa của xưởng</h2>
+      <p>Mọi đơn khắc tên đều được gửi bản xem trước. Mọi sản phẩm đều được bảo hành 12 tháng. Và nếu bạn chưa hài lòng, chúng tôi đổi trả trong 7 ngày, không hỏi nhiều.</p>
+    </div>
+  </section>
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Giá trị cốt lõi</p><h2>Ba điều chúng tôi không đánh đổi</h2></div></div>
+      <div class="values">
+        {values.map(([i, t, d]) => <div class="reveal"><Icon name={i} size={32} /><h3>{t}</h3><p>{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container" style="text-align:center">
+      <h2>Ghé xưởng hoặc mang một món đồ gỗ về nhà</h2>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+        <a class="btn btn--accent" href="/san-pham/">Xem sản phẩm <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="/lien-he/">Hẹn lịch ghé xưởng</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .about-hero { display: grid; gap: var(--space-6); align-items: end; }
+  @media (min-width: 1000px) { .about-hero { grid-template-columns: 1.4fr 1fr; gap: var(--space-9); } }
+  .about-img { aspect-ratio: 16 / 7; border-radius: var(--radius-lg); overflow: hidden; }
+  .story { margin-inline: auto; }
+  .values { display: grid; gap: var(--space-6); }
+  .values > div { background: var(--c-surface); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .values :global(svg) { color: var(--c-accent); }
+  .values h3 { margin: var(--space-4) 0 var(--space-2); }
+  .values p { margin: 0; color: var(--c-ink-soft); }
+  @media (min-width: 900px) { .values { grid-template-columns: repeat(3, 1fr); } }
+</style>
