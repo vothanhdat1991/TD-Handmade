@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /thanh-toan/
+Sitemap: https://tdhandmade.vn/sitemap-index.xml
